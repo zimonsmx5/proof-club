@@ -49,8 +49,15 @@
   used. Fixed: a majority "No" on Q3 now also detects confirmation bias, and a majority "No" on Q5 also detects
   herding (CLAUDE.md labels them "confirmation bias, reversed" and "herding, reversed").
 
+- **Same decision could be saved twice.** The "saved" flag lived in the verdict screen's local state, so going to
+  "Why this works" and back re-enabled "Save decision". Fixed: the saved id is stored on the session; once saved,
+  the button becomes "Saved. Open decision history".
+- **Small verdict stamp broke the rules.** In the history list the stamp wrapped onto two lines and its 12px amber
+  text failed contrast. Fixed: no wrapping, and small stamps use ink text with the result color only in the border.
+
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
+- **Good process vs good outcome (judging decisions, not results)** → "Decision history" screen: 5 process checks + 2×2 after marking "hypothesis held / failed"
 - **All five theories with this session's numbers** → "Why this works" screen (from the verdict and the Start screen)
 - **CRAAP test** → Step 2 "Evidence room", expandable score breakdown on each card
 - **Risk vs uncertainty** → Step 3 "Risk simulator" ("We can't estimate these probabilities" checkbox + explanation) and the Risk section of Step 6 "Final verdict"
@@ -134,3 +141,18 @@
   IBM Plex Mono via a small `MonoNums` helper. The first version of its pattern also caught the comma or full stop
   after a number ("€210,"); fixed so a number always ends in a digit.
 - Checked at 390px: demo flow start → verdict → Why → Back, and the full manual flow, both with no console errors.
+
+### Build step 7 — decision history (done)
+- **Decision history** (from Start, and from the verdict after saving): list of saved decisions with asset, group,
+  amount, a small verdict stamp, review date (3 months after saving) and status ("not reviewed yet", "review is
+  due" in red text, or "hypothesis held / failed").
+- Tap a decision: verdict stamp + reasons, the hypothesis and its "I'm wrong if", review date, and
+  "What happened?" → "Hypothesis held" / "Hypothesis failed" (saved to localStorage).
+- **Good process vs good outcome:** process is judged by 5 checks on how the file was built ("I'm wrong if"
+  written, For evidence ≥ 50, risk estimated or uncertainty admitted, fewer than 2 biases, no groupthink warning);
+  4 of 5 = good process. Marking the outcome highlights one cell of the 2×2 (Deserved success / Bad luck /
+  Dumb luck / Deserved failure) with a plain sentence: a good decision can have a bad outcome; that is luck, not skill.
+- "Delete from history" with a confirm dialog. The verdict stamp is now a shared `Stamp` component.
+- Checked at 390px in headless Chrome: empty history, save from demo, Why → Back keeps it saved (no duplicate),
+  mark outcome, reload (persists), delete. No console errors.
+- README: live link left as a TODO until the Vercel production URL is known.

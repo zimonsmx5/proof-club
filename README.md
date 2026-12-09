@@ -7,7 +7,7 @@ TikTok tips and group-chat FOMO.
 Hackathon challenge **F3 · Investing because TikTok said so** — "How might we help a group of young people
 make investment decisions together based on evidence, not hype?"
 
-**Live link:** _coming after first Vercel deploy_
+**Live link:** _TODO: paste the Vercel production URL here_
 
 ## The problem
 Young people pick investments from social-media tips and group chats. Decisions follow hype and fear of
@@ -22,6 +22,9 @@ missing out (FOMO), not a plan or evidence.
 4. **Bias analysis** — quick questionnaire + biases detected from the group's own data.
 5. **Independent vote** — each member votes in secret; all votes are revealed at once.
 6. **Verdict** — Research more / Don't invest / Invest a smaller amount / Go ahead, with reasons.
+
+Afterwards, **Decision history** keeps saved decisions on the phone with a review date 3 months ahead. Mark whether
+the hypothesis held or failed and the app places the decision in a "good process vs good outcome" 2×2.
 
 **Try the demo case** on the Start screen loads a finished fictional decision (3 members, a TikTok pitch for
 "Voltra Battery", evidence for and against, votes), so the whole flow can be seen in about a minute.

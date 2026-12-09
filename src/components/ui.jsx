@@ -140,3 +140,20 @@ export function MonoNums({ children }) {
   return children.split(NUM_RE).map((part, i) =>
     i % 2 ? <span key={i} className="font-mono">{part}</span> : part)
 }
+
+export const STAMP = {
+  research: { color: 'text-caution border-caution', border: 'border-caution', word: 'RESEARCH MORE' },
+  dont: { color: 'text-hype border-hype', border: 'border-hype', word: "DON'T INVEST" },
+  smaller: { color: 'text-caution border-caution', border: 'border-caution', word: 'INVEST LESS' },
+  go: { color: 'text-good border-good', border: 'border-good', word: 'GO AHEAD' },
+}
+
+// Rubber stamp for a verdict result. size "lg" on the verdict, "sm" in lists.
+export function Stamp({ result, size = 'lg' }) {
+  const st = STAMP[result]
+  // Small stamps keep ink text (amber is too light for small text) and show the result color in the border.
+  const cls = size === 'lg'
+    ? `mx-auto my-6 border-4 px-5 py-3 text-3xl tracking-wider ${st.color}`
+    : `shrink-0 whitespace-nowrap border-2 px-2 py-0.5 text-xs tracking-wide text-ink ${st.border}`
+  return <div className={`w-fit -rotate-2 border-double text-center font-mono font-semibold ${cls}`}>{st.word}</div>
+}

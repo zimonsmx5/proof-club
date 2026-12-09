@@ -1,15 +1,7 @@
-import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
-import { Button, Euro, MonoNums, Notice } from '../components/ui'
+import { Button, Euro, MonoNums, Notice, Stamp } from '../components/ui'
 import { computeVerdict, evidenceStats, riskStats, signed, voteStats } from '../lib/verdict'
-import { HISTORY_KEY, loadHistory } from '../lib/session'
-
-const STAMP = {
-  research: { color: 'text-caution border-caution', word: 'RESEARCH MORE' },
-  dont: { color: 'text-hype border-hype', word: "DON'T INVEST" },
-  smaller: { color: 'text-caution border-caution', word: 'INVEST LESS' },
-  go: { color: 'text-good border-good', word: 'GO AHEAD' },
-}
+import { loadHistory, saveHistory } from '../lib/session'
 
 function Section({ n, title, children }) {
   return (
@@ -20,22 +12,22 @@ function Section({ n, title, children }) {
   )
 }
 
-export function Verdict({ session, onWhy, onNew, onBack }) {
-  const [saved, setSaved] = useState(false)
+export function Verdict({ session, update, onWhy, onNew, onBack, onHistory }) {
+  const saved = !!session.savedId
   const verdict = computeVerdict(session)
   const ev = evidenceStats(session.evidence)
   const risk = riskStats(session)
   const votes = voteStats(session)
-  const stamp = STAMP[verdict.result]
   const today = new Date().toISOString().slice(0, 10)
 
   const save = () => {
     const review = new Date()
     review.setMonth(review.getMonth() + 3)
+    const id = crypto.randomUUID()
     const entry = { ...session, verdict: { result: verdict.result, title: verdict.title, reasons: verdict.reasons },
-      id: crypto.randomUUID(), reviewDate: review.toISOString(), outcome: null }
-    localStorage.setItem(HISTORY_KEY, JSON.stringify([entry, ...loadHistory()]))
-    setSaved(true)
+      id, savedAt: new Date().toISOString(), reviewDate: review.toISOString(), outcome: null }
+    saveHistory([entry, ...loadHistory()])
+    update({ savedId: id }) // remembered on the session, so the same decision is never saved twice
   }
 
   const rows = [
@@ -96,9 +88,7 @@ export function Verdict({ session, onWhy, onNew, onBack }) {
 
       <section className="rounded-md border border-line bg-card p-5">
         <p className="font-mono text-xs text-muted">CASE CLOSED · {today}</p>
-        <div className={`mx-auto my-6 w-fit -rotate-2 border-4 border-double px-5 py-3 text-center font-mono text-3xl font-semibold tracking-wider ${stamp.color}`}>
-          {stamp.word}
-        </div>
+        <Stamp result={verdict.result} />
         {verdict.result === 'smaller' && (
           <p className="mb-3 text-center">Suggested amount: <Euro value={Math.round(risk.amount / 2)} /> instead of <Euro value={risk.amount} />.</p>
         )}
@@ -123,7 +113,9 @@ export function Verdict({ session, onWhy, onNew, onBack }) {
       </div>
 
       <BottomBar>
-        <Button onClick={save} disabled={saved}>{saved ? 'Saved. Review it in 3 months.' : 'Save decision'}</Button>
+        {saved
+          ? <Button onClick={onHistory}>Saved. Open decision history</Button>
+          : <Button onClick={save}>Save decision</Button>}
       </BottomBar>
     </div>
   )

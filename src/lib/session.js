@@ -41,3 +41,7 @@ export function loadHistory() {
     return []
   }
 }
+
+export function saveHistory(list) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list))
+}

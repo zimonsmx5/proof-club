@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Layout, StepHeader } from './components/Layout'
+import { Layout } from './components/Layout'
 import { Start, GroupSetup } from './screens/Start'
 import { Proposal } from './screens/Proposal'
 import { proposalCard, scoreProposal } from './lib/cards'
@@ -9,6 +9,7 @@ import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
 import { Biases } from './screens/Biases'
 import { Why } from './screens/Why'
+import { History } from './screens/History'
 import { newSession } from './lib/session'
 import { demoSession } from './lib/demo'
 
@@ -75,13 +76,13 @@ export default function App() {
       3: <Risk {...props} />,
       4: <Biases {...props} />,
       5: <Vote {...props} />,
-      6: <Verdict session={session} onBack={back} onWhy={() => openWhy('step')} onNew={() => setScreen('setup')} />,
+      6: <Verdict session={session} update={update} onHistory={() => setScreen('history')} onBack={back} onWhy={() => openWhy('step')} onNew={() => setScreen('setup')} />,
     }[step]
   } else if (screen === 'why') {
     content = <Why session={session} onBack={() => setScreen(whyFrom)} />
   } else {
     content = (
-      <StepHeader title="Decision history" lead="This part of the file is not built yet." onBack={goHome} />
+      <History onBack={goHome} onNew={() => setScreen('setup')} />
     )
   }
 
