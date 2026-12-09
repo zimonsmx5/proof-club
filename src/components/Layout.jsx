@@ -34,7 +34,7 @@ export function StepHeader({ step, title, lead, onBack }) {
   )
 }
 
-export function Layout({ onHome, children }) {
+export function Layout({ onHome, demo, children }) {
   const [slot, setSlot] = useState(null)
   return (
     <SlotContext.Provider value={slot}>
@@ -43,7 +43,7 @@ export function Layout({ onHome, children }) {
           <button onClick={onHome} className="min-h-11 font-serif text-lg font-semibold">
             Proof Club
           </button>
-          <span className="font-mono text-xs text-muted">evidence file</span>
+          <span className="font-mono text-xs text-muted">{demo ? 'demo file · fictional' : 'evidence file'}</span>
         </header>
         <main>{children}</main>
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Euro, Notice } from '../components/ui'
-import { computeVerdict, evidenceStats, riskStats, voteStats } from '../lib/verdict'
+import { computeVerdict, evidenceStats, riskStats, signed, voteStats } from '../lib/verdict'
 import { HISTORY_KEY, loadHistory } from '../lib/session'
 
 const STAMP = {
@@ -78,7 +78,7 @@ export function Verdict({ session, onWhy, onNew, onBack }) {
           <p><b>Uncertainty.</b> The group could not put numbers on the outcomes.</p>
         ) : (
           <div className="space-y-1">
-            <p>Expected return <span className="font-mono">{risk.expectedPct}%</span>, about <Euro value={risk.expectedEur} signed />.</p>
+            <p>Expected return <span className="font-mono">{signed(risk.expectedPct)}%</span>, about <Euro value={risk.expectedEur} signed />.</p>
             <p className="font-medium text-hype">Worst case: you could lose <Euro value={risk.worstLoss} />.</p>
           </div>
         )}

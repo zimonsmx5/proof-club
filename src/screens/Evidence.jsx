@@ -3,30 +3,9 @@ import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Card, Choice, Field, HypeChips, Label, Notice, Score, Select, TextArea, TextInput } from '../components/ui'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { QuickTaps, SOURCE_OPTIONS } from '../components/QuickTaps'
-import { detectNumbers, gradeFor, scoreEvidence } from '../lib/evidenceScore'
+import { detectNumbers } from '../lib/evidenceScore'
+import { scoreCard } from '../lib/cards'
 import { evidenceStats } from '../lib/verdict'
-
-// Scores a card and rescales it to 0–100 using only the criteria this kind of card can earn.
-// Normal evidence has no "I'm wrong if" or "risk" field (max 80); the pitch has no "risk" field (max 90).
-export function scoreCard(c) {
-  const isPitch = c.id === 'proposal'
-  const raw = scoreEvidence({
-    url: c.url,
-    sourceType: c.sourceType,
-    argument: c.text,
-    wrongIf: isPitch ? c.wrongIf : '',
-    recent: c.recent === 'yes',
-    secondSource: c.secondSource === 'yes',
-    authorGains: c.authorGains || 'unknown',
-  })
-  const notApplicable = (b) =>
-    b.criterion.startsWith('Risk:') || (!isPitch && b.criterion.startsWith('Hypothesis:'))
-  const breakdown = raw.breakdown.filter((b) => !notApplicable(b))
-  const rawPoints = breakdown.reduce((s, b) => s + b.points, 0)
-  const maxPoints = breakdown.reduce((s, b) => s + b.max, 0)
-  const score = Math.max(0, Math.min(100, Math.round((rawPoints / maxPoints) * 100)))
-  return { ...raw, score, ...gradeFor(score), breakdown, rawPoints: Math.max(0, rawPoints), maxPoints }
-}
 
 const SIDE = { for: 'For', against: 'Against' }
 

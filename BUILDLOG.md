@@ -110,3 +110,13 @@
   skipped; the data-detected part works without it.
 - The pass-the-phone screen is now a shared `Handoff` component used by both the questionnaire and the vote.
 - Checked at 390px in headless Chrome through the full flow with 3 members, no console errors.
+
+### Build step 5 — "Try demo" (done)
+- "Try the demo case" on the Start screen loads a complete fictional session (`src/lib/demo.js`): Demo investment
+  club (Ana, Ben, Cia), Ben's TikTok pitch for "Voltra Battery (fictional)" with hype language and no "I'm wrong if"
+  (scores 6, "Pure hype"), one news card for (75), one company-report card against with numbers, a second source
+  and Ana's verification (100), agreed scenarios (−70% / −10% / +80%), all questionnaire answers and all 3 votes.
+- The demo starts at step 1 and every step is already filled, so tapping the bottom button 5 times reaches the
+  verdict: "Research more", 4 biases detected, worst case €210. The header says "demo file · fictional".
+- Card scoring moved from the screen files into `src/lib/cards.js` so the demo (and later history) can reuse it.
+- Small fix: negative percentages in the verdict now use a real minus sign ("−1%").

@@ -1,6 +1,8 @@
 // Pure logic for stats, bias detection and the verdict rules (CLAUDE.md, screens 4 and 6).
 import { detectHype, detectSource, SOURCE_TYPES } from './evidenceScore.js'
 
+// Signed number with a real minus sign, e.g. −1.
+export const signed = (n) => (n < 0 ? `−${-n}` : `${n}`)
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
 
@@ -154,7 +156,7 @@ export function computeVerdict(session) {
   if (votes.researchMost) research.push(`"Research more" got the most votes (${votes.counts.research} of ${votes.n}).`)
 
   const dont = []
-  if (risk.confirmed && !risk.cantEstimate && risk.expectedPct <= 0) dont.push(`Expected return is ${risk.expectedPct}% (zero or negative).`)
+  if (risk.confirmed && !risk.cantEstimate && risk.expectedPct <= 0) dont.push(`Expected return is ${signed(risk.expectedPct)}% (zero or negative).`)
   if (votes.counts.invest < votes.n / 2) dont.push(`Only ${votes.counts.invest} of ${votes.n} voted Invest (fewer than half).`)
 
   const smaller = []

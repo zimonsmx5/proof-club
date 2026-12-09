@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Layout, StepHeader } from './components/Layout'
 import { Start, GroupSetup } from './screens/Start'
-import { Proposal, proposalCard, scoreProposal } from './screens/Proposal'
+import { Proposal } from './screens/Proposal'
+import { proposalCard, scoreProposal } from './lib/cards'
 import { Evidence } from './screens/Evidence'
 import { Vote } from './screens/Vote'
 import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
 import { Biases } from './screens/Biases'
 import { newSession } from './lib/session'
+import { demoSession } from './lib/demo'
 
 export default function App() {
   // screen: 'start' | 'setup' | 'step' | 'history' | 'why'
@@ -38,7 +40,11 @@ export default function App() {
     content = (
       <Start
         onNew={() => setScreen('setup')}
-        onDemo={() => alert('The demo case comes in a later build step.')}
+        onDemo={() => {
+          setSession(demoSession())
+          go(1)
+          setScreen('step')
+        }}
         onHistory={() => setScreen('history')}
       />
     )
@@ -71,7 +77,7 @@ export default function App() {
   }
 
   return (
-    <Layout onHome={goHome}>
+    <Layout onHome={goHome} demo={screen === 'step' && session?.demo}>
       {content}
     </Layout>
   )

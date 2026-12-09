@@ -1,22 +1,8 @@
 import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Card, Field, HypeChips, Label, Score, Select, TextArea, TextInput } from '../components/ui'
 import { QuickTaps, SOURCE_OPTIONS } from '../components/QuickTaps'
-import { scoreCard } from './Evidence'
+import { scoreProposal } from '../lib/cards'
 import { proposalHype } from '../lib/verdict'
-
-// The pitch itself becomes the first "For" evidence card.
-export function proposalCard(p) {
-  return {
-    id: 'proposal', author: p.proposer, side: 'for',
-    text: [p.hypothesis, p.reason].filter(Boolean).join(' — '),
-    wrongIf: p.wrongIf, url: p.sourceUrl, sourceType: p.sourceType,
-    recent: p.recent || 'unknown', secondSource: p.secondSource || 'unknown', authorGains: p.authorGains || 'unknown',
-  }
-}
-
-export function scoreProposal(p) {
-  return scoreCard(proposalCard(p))
-}
 
 export function Proposal({ session, update, onNext, onBack }) {
   const p = session.proposal
