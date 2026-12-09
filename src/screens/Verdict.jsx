@@ -1,7 +1,43 @@
 import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Euro, MonoNums, Notice, Stamp } from '../components/ui'
-import { computeVerdict, evidenceStats, riskStats, signed, voteStats } from '../lib/verdict'
+import { computeVerdict, evidenceStats, gutSentence, gutStats, riskStats, signed, voteStats } from '../lib/verdict'
 import { loadHistory, saveHistory } from '../lib/session'
+
+// Before → after bar pair; values are shown in words and mono numbers, not by color alone.
+function BeforeAfter({ label, before, after, max, format }) {
+  const bar = (v, cls) => (
+    <div className="h-2 flex-1 bg-line"><div className={`h-full ${cls}`} style={{ width: `${max ? (v / max) * 100 : 0}%` }} /></div>
+  )
+  return (
+    <div className="space-y-1.5">
+      <p className="flex justify-between text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="font-mono">{format(before)} → {format(after)}</span>
+      </p>
+      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Gut</span>{bar(before, 'bg-muted')}</div>
+      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Final</span>{bar(after, 'bg-accent')}</div>
+    </div>
+  )
+}
+
+function GutVsEvidence({ session }) {
+  const g = gutStats(session)
+  if (!g.complete) return null
+  return (
+    <section className="space-y-4 rounded-md border border-line bg-card p-4">
+      <h2 className="text-xl font-semibold">Gut vs evidence</h2>
+      <p className="font-serif text-lg">{gutSentence(g)}</p>
+      <BeforeAfter label="Wanted to invest" before={g.gutInvest} after={g.finalInvest} max={g.n}
+        format={(v) => `${v} of ${g.n}`} />
+      <BeforeAfter label="Average confidence" before={g.gutConfidence} after={g.finalConfidence} max={100}
+        format={(v) => `${v}%`} />
+      <p className="text-sm text-muted">
+        Changed their mind: <span className="font-mono text-ink">{g.changed} of {g.n}</span>. Gut is the secret first
+        instinct from before step 1; final is the secret vote in step 5.
+      </p>
+    </section>
+  )
+}
 
 function Section({ n, title, children }) {
   return (
@@ -40,6 +76,8 @@ export function Verdict({ session, update, onWhy, onNew, onBack, onHistory }) {
     <div className="space-y-6">
       <StepHeader step={6} title={`Verdict: ${session.proposal.asset}`} onBack={onBack}
         lead={`${session.group.name}, €${risk.amount} proposed by ${session.proposal.proposer}.`} />
+
+      <GutVsEvidence session={session} />
 
       <Section n="1" title="Vote">
         <div className="space-y-2">

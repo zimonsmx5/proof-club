@@ -88,6 +88,9 @@
 - **Risk vs uncertainty** → Step 3 "Risk simulator" ("We can't estimate these probabilities" checkbox + explanation) and the Risk section of Step 6 "Final verdict"
 - **Behavioural biases (overconfidence, herding, confirmation bias, FOMO)** → Step 4 "Bias analysis" ("What your data shows" cards + 5-question questionnaire) and the "Biases detected" chips on Step 6 "Final verdict"
 - **Group decisions / groupthink** → Step 5 "Independent voting" + groupthink warning on Step 6 "Final verdict"
+- **Herding and overconfidence vs evidence (gut vs evidence)** → "Gut check" screen before Step 1 (secret first
+  instinct) and the "Gut vs evidence" section at the top of Step 6 "Final verdict"; also on "Why this works" and in
+  "Decision history"
 
 ## Log
 
@@ -193,3 +196,20 @@
   in the strict list, and with no link or date the ticked answers count for half). Demo verdict unchanged: Research more.
 - (Earlier design note: verdict and bias detection live in pure functions in `src/lib/verdict.js`, which is why the
   rules could be tested without clicking through the app.)
+
+### Gut vs evidence (done)
+- **Gut check** screen after group setup, before Step 1 (header "GUT CHECK", not a numbered step): each member gets
+  the full-screen "Hand the phone to <name>", secretly picks Invest / Don't invest + confidence, "Hide my answer".
+  After the last member the app goes straight to Step 1; nothing is revealed.
+- **Final verdict:** new "Gut vs evidence" section at the top: one plain sentence ("The evidence changed 2 of 3
+  minds."), "Wanted to invest" gut → final and "Average confidence" gut → final, each as mono numbers plus a Gut bar
+  and a Final bar, and how many members changed their mind (invest ↔ not invest).
+- **Try demo:** gut check 3 of 3 invest at 85% average; final vote now Ana research more (65%), Ben invest (75%),
+  Cia don't invest (80%) → "The evidence changed 2 of 3 minds", 85% → 73%. Side effect: the demo's average vote
+  confidence fell below 80%, so overconfidence is no longer detected in the demo (3 biases instead of 4); the verdict
+  is still Research more.
+- **Why this works:** the biases card (overconfidence, herding…) names the gut check in "Where it acts" and shows the
+  gut → final numbers under "In this file". **Decision history:** gut votes are saved with the decision, and the
+  detail view shows the gut → final line.
+- Logic in `gutStats()` / `gutSentence()` in `src/lib/verdict.js`. Checked at 390px in headless Chrome (manual flow
+  through the gut check, demo verdict, Why, history); no console errors. `npm test` still 16/16.

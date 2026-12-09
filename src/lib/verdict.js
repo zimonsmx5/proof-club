@@ -177,3 +177,30 @@ export function computeVerdict(session) {
     biases: biases.map((b) => b.name),
   }
 }
+
+// "Gut vs evidence": first instinct (gut check before step 1) compared with the final secret vote.
+export function gutStats(session) {
+  const gut = session.gutVotes || []
+  const votes = session.votes || []
+  const members = session.group.members
+  const complete = gut.length === members.length && votes.length === members.length
+  const finalOf = (m) => votes.find((v) => v.member === m)
+  const changed = gut.filter((g) => {
+    const f = finalOf(g.member)
+    return f && (g.choice === 'invest') !== (f.choice === 'invest')
+  }).length
+  return {
+    complete,
+    n: members.length,
+    gutInvest: gut.filter((g) => g.choice === 'invest').length,
+    finalInvest: votes.filter((v) => v.choice === 'invest').length,
+    changed,
+    gutConfidence: avg(gut.map((g) => Number(g.confidence))),
+    finalConfidence: avg(votes.map((v) => Number(v.confidence))),
+  }
+}
+
+export function gutSentence(g) {
+  if (g.changed === 0) return `The evidence changed none of ${g.n} minds. Either the gut was right, or the evidence was not looked at closely.`
+  return `The evidence changed ${g.changed} of ${g.n} minds.`
+}

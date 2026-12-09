@@ -54,10 +54,18 @@ export function demoSession() {
     Cia: { q1: false, q2: false, q3: true, q4: false, q5: true },
   }
 
+  // Gut check before any evidence: everyone wants in at about 85%.
+  s.gutVotes = [
+    { member: 'Ana', choice: 'invest', confidence: 85 },
+    { member: 'Ben', choice: 'invest', confidence: 90 },
+    { member: 'Cia', choice: 'invest', confidence: 80 },
+  ]
+
+  // Final secret vote after the evidence: only Ben still invests.
   s.votes = [
-    { member: 'Ana', choice: 'invest', confidence: 70 },
-    { member: 'Ben', choice: 'invest', confidence: 95 },
-    { member: 'Cia', choice: 'research', confidence: 75 },
+    { member: 'Ana', choice: 'research', confidence: 65 },
+    { member: 'Ben', choice: 'invest', confidence: 75 },
+    { member: 'Cia', choice: 'dont', confidence: 80 },
   ]
   return s
 }

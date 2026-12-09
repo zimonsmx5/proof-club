@@ -9,12 +9,13 @@ import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
 import { Biases } from './screens/Biases'
 import { Why } from './screens/Why'
+import { GutCheck } from './screens/GutCheck'
 import { History } from './screens/History'
 import { newSession } from './lib/session'
 import { demoSession } from './lib/demo'
 
 export default function App() {
-  // screen: 'start' | 'setup' | 'step' | 'history' | 'why'
+  // screen: 'start' | 'setup' | 'gut' | 'step' | 'history' | 'why'
   const [screen, setScreen] = useState('start')
   const [step, setStep] = useState(1)
   const [session, setSession] = useState(null)
@@ -64,9 +65,14 @@ export default function App() {
         onDone={(name, members) => {
           setSession(newSession(name, members))
           setStep(1)
-          setScreen('step')
+          setScreen('gut')
         }}
       />
+    )
+  } else if (screen === 'gut') {
+    content = (
+      <GutCheck session={session} update={update} onBack={() => setScreen('setup')}
+        onDone={() => { go(1); setScreen('step') }} />
     )
   } else if (screen === 'step') {
     const props = { session, update, onNext: next, onBack: back }

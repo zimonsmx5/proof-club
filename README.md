@@ -14,6 +14,8 @@ Young people pick investments from social-media tips and group chats. Decisions 
 missing out (FOMO), not a plan or evidence.
 
 ## How to use it (6 steps)
+0. **Gut check** — before any evidence, each member secretly records Invest / Don't invest and how sure they are.
+   Nothing is shown until the verdict, which compares it with the final vote ("Gut vs evidence").
 1. **Proposal** — who proposes what, how much, "It will go up because…", "I'm wrong if…", and the source.
    The source gets a live evidence score; hype words show up as red chips.
 2. **Evidence room** — everyone adds evidence For and Against (pass the phone). Each card gets a CRAAP-based

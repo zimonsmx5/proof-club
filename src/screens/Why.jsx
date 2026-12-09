@@ -1,6 +1,6 @@
 import { StepHeader } from '../components/Layout'
 import { MonoNums } from '../components/ui'
-import { detectBiases, evidenceStats, riskStats, signed, voteStats } from '../lib/verdict'
+import { detectBiases, evidenceStats, gutSentence, gutStats, riskStats, signed, voteStats } from '../lib/verdict'
 
 // Average points per CRAAP criterion across all evidence cards in the file.
 function craapAverages(evidence) {
@@ -22,14 +22,18 @@ function sessionNumbers(session) {
   const biases = detectBiases(session).filter((b) => b.detected)
   const craap = craapAverages(session.evidence)
   const p = session.proposal
+  const g = gutStats(session)
+  const gutLines = g.complete
+    ? [`Gut vs evidence: ${g.gutInvest} of ${g.n} wanted to invest before any evidence (average ${g.gutConfidence}% sure); after it, ${g.finalInvest} of ${g.n} (${g.finalConfidence}%). ${gutSentence(g)}`]
+    : []
   return {
     risk: !risk.confirmed ? ['The risk simulator was not completed.']
       : risk.cantEstimate ? ['You ticked "We can\'t estimate these probabilities".', 'So the verdict treats this as uncertainty and says research more.']
       : [`Expected return ${signed(risk.expectedPct)}%, about ${risk.expectedEur < 0 ? '−' : ''}€${Math.abs(risk.expectedEur)}.`, `Worst case: lose €${risk.worstLoss} of €${risk.amount}.`],
-    biases: biases.length
+    biases: [...(biases.length
       ? [`${biases.length} of 4 detected: ${biases.map((b) => b.name).join(', ')}.`,
         biases.length >= 2 ? 'Two or more biases means the verdict can be at most "invest a smaller amount".' : 'One bias alone does not change the verdict.']
-      : ['None of the 4 biases detected.'],
+      : ['None of the 4 biases detected.']), ...gutLines],
     group: votes.n
       ? [`Votes: ${votes.counts.invest} invest, ${votes.counts.dont} don't invest, ${votes.counts.research} research more.`,
         `Average confidence ${votes.avgConfidence}%. ${votes.groupthink ? 'Unanimous and very sure: groupthink warning shown.' : votes.unanimous ? 'Unanimous, but confidence under 80%: no warning.' : 'Not unanimous: no groupthink warning.'}`]
@@ -67,7 +71,7 @@ const THEORIES = [
     key: 'biases',
     name: 'Overconfidence, herding, confirmation bias, FOMO',
     idea: 'Predictable thinking errors that push people toward hype: feeling too sure, copying others, only looking for support, and fear of missing out.',
-    where: 'Step 4, detected from your own data and the questionnaire. Step 2 blocks you until someone argues against. The verdict counts them.',
+    where: 'Step 4, detected from your own data and the questionnaire. Step 2 blocks you until someone argues against. The verdict counts them. The gut check before step 1 records the herd instinct and first confidence; "Gut vs evidence" on the verdict shows how much the evidence moved it.',
   },
   {
     key: 'group',

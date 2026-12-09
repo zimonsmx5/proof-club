@@ -26,6 +26,7 @@ export function newSession(groupName = '', members = []) {
       confirmed: false, // set when the group leaves step 3 with valid numbers
     },
     biasAnswers: {},
+    gutVotes: [], // gut check before step 1: [{ member, choice: 'invest' | 'dont', confidence }]
     votes: [],
     verdict: null,
     createdAt: new Date().toISOString(),

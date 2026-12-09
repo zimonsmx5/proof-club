@@ -10,7 +10,7 @@ export function BottomBar({ children }) {
   return slot ? createPortal(children, slot) : null
 }
 
-export function StepHeader({ step, title, lead, onBack }) {
+export function StepHeader({ step, label, title, lead, onBack }) {
   return (
     <div className="mb-6">
       <div className="mb-3 flex items-center justify-between">
@@ -19,7 +19,7 @@ export function StepHeader({ step, title, lead, onBack }) {
             <ChevronLeft size={18} strokeWidth={1.5} /> Back
           </button>
         ) : <span />}
-        {step && <span className="font-mono text-xs tracking-wider text-muted">STEP {step} / 6</span>}
+        {(step || label) && <span className="font-mono text-xs tracking-wider text-muted">{label || `STEP ${step} / 6`}</span>}
       </div>
       {step && (
         <div className="mb-5 flex gap-1" aria-hidden="true">

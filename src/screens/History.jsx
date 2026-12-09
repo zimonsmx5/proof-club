@@ -4,6 +4,7 @@ import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Card, MonoNums, Stamp } from '../components/ui'
 import { loadHistory, saveHistory } from '../lib/session'
 import { processQuality, QUADRANTS } from '../lib/history'
+import { gutSentence, gutStats } from '../lib/verdict'
 
 const day = (iso) => iso?.slice(0, 10)
 const isDue = (d) => !d.outcome && new Date(d.reviewDate) <= new Date()
@@ -64,6 +65,15 @@ function Detail({ entry, onChange, onDelete, onBack }) {
         <p className="text-sm text-muted">
           {p.wrongIf?.trim() ? <>Wrong if: {p.wrongIf}</> : 'No "I\'m wrong if" was written down, so this is hard to test.'}
         </p>
+        {gutStats(entry).complete && (() => {
+          const g = gutStats(entry)
+          return (
+            <p className="text-sm">
+              Gut vs evidence: <span className="font-mono">{g.gutInvest} of {g.n}</span> wanted to invest at first,{' '}
+              <span className="font-mono">{g.finalInvest} of {g.n}</span> in the final vote. {gutSentence(g)}
+            </p>
+          )
+        })()}
         <p className="text-sm">Review date <span className="font-mono">{day(entry.reviewDate)}</span>
           {isDue(entry) && <span className="font-medium text-hype"> · review is due</span>}</p>
       </section>
