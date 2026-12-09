@@ -1,6 +1,7 @@
 // Pure logic for stats, bias detection and the verdict rules (CLAUDE.md, screens 4 and 6).
 import { detectHype, detectSource, SOURCE_TYPES } from './evidenceScore.js'
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
 
 export function evidenceStats(evidence) {
@@ -51,6 +52,13 @@ export function voteStats(session) {
   }
 }
 
+// Members who answered "no" to a question (used for the reversed questions 3 and 5).
+function answeredNo(session, q) {
+  const answered = session.group.members.filter((m) => typeof session.biasAnswers[m]?.[q] === 'boolean')
+  const no = answered.filter((m) => session.biasAnswers[m][q] === false).length
+  return { no, answered: answered.length, majority: no > session.group.members.length / 2 }
+}
+
 function majorityYes(session, q) {
   const members = session.group.members
   const yes = members.filter((m) => session.biasAnswers[m]?.[q] === true).length
@@ -73,6 +81,8 @@ export function detectBiases(session) {
   const q1 = majorityYes(session, 'q1')
   const q2 = majorityYes(session, 'q2')
   const q4 = majorityYes(session, 'q4')
+  const q3 = answeredNo(session, 'q3')
+  const q5 = answeredNo(session, 'q5')
   const hype = [
     ...proposalHype(session.proposal),
     ...session.evidence.filter((e) => e.side === 'for').flatMap((e) => e.score.hypeFlags),
@@ -80,9 +90,10 @@ export function detectBiases(session) {
 
   const sureHigh = q4.majority || (vs.n > 0 && vs.avgConfidence >= 80)
   const overconfidence = sureHigh && ev.avgFor < 50
-  const confirmation = (ev.nFor > 0 && ev.nFor >= 2 * ev.nAgainst) || (ev.nAgainst > 0 && ev.avgAgainst < 25)
+  // Questions 3 and 5 are reversed: a majority "no" points to the bias.
+  const confirmation = (ev.nFor > 0 && ev.nFor >= 2 * ev.nAgainst) || (ev.nAgainst > 0 && ev.avgAgainst < 25) || q3.majority
   const social = isSocialSource(session.proposal)
-  const herding = social || q1.majority
+  const herding = social || q1.majority || q5.majority
   const fomoHype = hype.some((h) => /Time pressure|huge returns/.test(h))
   const fomo = fomoHype || q2.majority
 
@@ -105,8 +116,9 @@ export function detectBiases(session) {
       name: 'Confirmation bias',
       explanation: 'Looking for reasons you are right and ignoring reasons you could be wrong.',
       detected: confirmation,
-      reason: `${ev.nFor} "For" card(s) vs ${ev.nAgainst} "Against" card(s)` +
-        (ev.nAgainst ? `; Against cards average ${ev.avgAgainst}/100` : '') + '.',
+      reason: `${plural(ev.nFor, '"For" card')} vs ${plural(ev.nAgainst, '"Against" card')}` +
+        (ev.nAgainst ? `; Against cards average ${ev.avgAgainst}/100` : '') +
+        (q3.no ? `; ${q3.no} of ${q3.answered} had not looked for reasons it could fail` : '') + '.',
     },
     {
       key: 'herding',
@@ -114,7 +126,8 @@ export function detectBiases(session) {
       explanation: 'Doing something because others are doing it.',
       detected: herding,
       reason: `Proposal source: ${srcLabel}` +
-        (q1.yes ? `; ${q1.yes} of ${q1.total} first heard about it on social media or in a group chat` : '') + '.',
+        (q1.yes ? `; ${q1.yes} of ${q1.total} first heard about it on social media or in a group chat` : '') +
+        (q5.no ? `; ${q5.no} of ${q5.answered} would not invest if nobody else did` : '') + '.',
     },
     {
       key: 'fomo',

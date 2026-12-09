@@ -6,7 +6,7 @@ import { Evidence } from './screens/Evidence'
 import { Vote } from './screens/Vote'
 import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
-import { Placeholder } from './screens/Placeholder'
+import { Biases } from './screens/Biases'
 import { newSession } from './lib/session'
 
 export default function App() {
@@ -59,8 +59,7 @@ export default function App() {
       1: <Proposal {...props} onNext={proposalNext} />,
       2: <Evidence {...props} />,
       3: <Risk {...props} />,
-      4: <Placeholder {...props} step={4} title="Bias analysis" nextLabel="Continue to the vote"
-           text="The questionnaire comes in the next build. Biases are already detected from your data and listed in the verdict." />,
+      4: <Biases {...props} />,
       5: <Vote {...props} />,
       6: <Verdict session={session} onBack={back} onWhy={() => setScreen('why')} onNew={() => setScreen('setup')} />,
     }[step]

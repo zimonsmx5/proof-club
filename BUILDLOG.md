@@ -44,11 +44,16 @@
   and large bold text (stamp, big score numbers); warning text stays ink with an amber rule beside it. Muted grey
   also fails on the ink pass-the-phone background, so those screens use the line color for secondary text.
 
+- **Bias card contradicted itself.** The first bias screen showed "3 of 3 had not looked for reasons it could fail"
+  next to "Confirmation bias: NOT DETECTED", because the reversed questions (Q3, Q5) were only shown as text, not
+  used. Fixed: a majority "No" on Q3 now also detects confirmation bias, and a majority "No" on Q5 also detects
+  herding (CLAUDE.md labels them "confirmation bias, reversed" and "herding, reversed").
+
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
 - **CRAAP test** → Step 2 "Evidence room", expandable score breakdown on each card
 - **Risk vs uncertainty** → Step 3 "Risk simulator" ("We can't estimate these probabilities" checkbox + explanation) and the Risk section of Step 6 "Final verdict"
-- **Behavioural biases (overconfidence, herding, confirmation bias, FOMO)** → Step 4 "Bias analysis" (planned) + verdict
+- **Behavioural biases (overconfidence, herding, confirmation bias, FOMO)** → Step 4 "Bias analysis" ("What your data shows" cards + 5-question questionnaire) and the "Biases detected" chips on Step 6 "Final verdict"
 - **Group decisions / groupthink** → Step 5 "Independent voting" + groupthink warning on Step 6 "Final verdict"
 
 ## Log
@@ -95,3 +100,13 @@
 - Verdict stamp: double border, −2deg, mono uppercase, green / amber / red by result, with a dated "CASE CLOSED" line.
 - Checked every screen at 390px with headless Chrome (Playwright script outside the repo), the full flow from start
   to verdict ran with no console errors. Small fixes from that check: "−€40" chart ticks, "1 card" plural.
+
+### Build step 4 — bias analysis (done)
+- **Step 4 Bias analysis**, one screen in two parts. First "What your data shows": one card per bias (overconfidence,
+  confirmation bias, herding / hype, FOMO) with a one-sentence explanation, DETECTED / NOT DETECTED in words plus a
+  red or green rule, and the reason in the group's own numbers. Second, the questionnaire: full-screen ink
+  "Hand the phone to <name>", 5 yes/no questions, "Hide my answers", next member. Progress list shows who has answered.
+- Detection rules as in CLAUDE.md, plus the reversed Q3 (confirmation) and Q5 (herding). The questionnaire can be
+  skipped; the data-detected part works without it.
+- The pass-the-phone screen is now a shared `Handoff` component used by both the questionnaire and the vote.
+- Checked at 390px in headless Chrome through the full flow with 3 members, no console errors.

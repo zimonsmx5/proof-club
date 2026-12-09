@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Card } from '../components/ui'
+import { Handoff } from '../components/Handoff'
 
 const CHOICES = [
   { value: 'invest', label: 'Invest' },
@@ -8,27 +9,6 @@ const CHOICES = [
   { value: 'research', label: 'Research more' },
 ]
 export const CHOICE_LABEL = Object.fromEntries(CHOICES.map((c) => [c.value, c.label]))
-
-// Full-screen ink hand-off so the previous voter's screen is never visible.
-function Handoff({ member, idx, total, onReady }) {
-  return (
-    <div className="fixed inset-0 z-20 flex flex-col bg-ink px-6 pt-16 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-paper">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col">
-        <p className="font-mono text-xs tracking-wider text-line">STEP 5 / 6 · VOTE {idx + 1} OF {total}</p>
-        <h1 className="mt-6 text-[2.75rem] font-semibold">Hand the phone to {member}</h1>
-        <p className="mt-4 text-line">
-          Votes stay hidden until everyone has voted, so nobody can follow the group.
-        </p>
-        <div className="mt-auto space-y-3">
-          <button onClick={onReady} className="min-h-12 w-full rounded-md bg-paper px-4 py-3 font-medium text-ink">
-            I'm {member}, show my ballot
-          </button>
-          <p className="text-center text-xs text-line">Educational tool, not financial advice.</p>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export function Vote({ session, update, onNext, onBack }) {
   const members = session.group.members
@@ -83,7 +63,11 @@ export function Vote({ session, update, onNext, onBack }) {
   }
 
   if (phase === 'handoff') {
-    return <Handoff member={member} idx={idx} total={members.length} onReady={() => setPhase('vote')} />
+    return (
+      <Handoff label={`STEP 5 / 6 · VOTE ${idx + 1} OF ${members.length}`} member={member}
+        text="Votes stay hidden until everyone has voted, so nobody can follow the group."
+        buttonLabel={`I'm ${member}, show my ballot`} onReady={() => setPhase('vote')} />
+    )
   }
 
   return (
