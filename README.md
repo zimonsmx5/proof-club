@@ -1,0 +1,41 @@
+# Proof Club
+
+**Evidence, not hype.** A pass-the-phone web app that walks a group of young investors (e.g. a student
+investment club) through one investment decision in 6 steps, so the decision rests on evidence instead of
+TikTok tips and group-chat FOMO.
+
+Hackathon challenge **F3 · Investing because TikTok said so** — "How might we help a group of young people
+make investment decisions together based on evidence, not hype?"
+
+**Live link:** _coming after first Vercel deploy_
+
+## The problem
+Young people pick investments from social-media tips and group chats. Decisions follow hype and fear of
+missing out (FOMO), not a plan or evidence.
+
+## How to use it (6 steps)
+1. **Proposal** — who proposes what, how much, "It will go up because…", "I'm wrong if…", and the source.
+   The source gets a live evidence score; hype words show up as red chips.
+2. **Evidence room** — everyone adds evidence For and Against (pass the phone). Each card gets a CRAAP-based
+   score. You can't continue without at least one Against card.
+3. **Risk simulator** — pessimistic / realistic / optimistic scenarios → expected return and worst case.
+4. **Bias analysis** — quick questionnaire + biases detected from the group's own data.
+5. **Independent vote** — each member votes in secret; all votes are revealed at once.
+6. **Verdict** — Research more / Don't invest / Invest a smaller amount / Go ahead, with reasons.
+
+## The course model inside the app
+- Hypotheses and evidence → step 1 (hypothesis + "I'm wrong if") and step 2 (evidence scores)
+- CRAAP test (Currency, Relevance, Authority, Accuracy, Purpose) → evidence score breakdown (step 2)
+- Decisions under risk vs uncertainty → risk simulator (step 3)
+- Overconfidence, herding, confirmation bias, FOMO → bias analysis (step 4) and verdict
+- Group decisions and groupthink → independent voting (step 5) + groupthink warning (step 6)
+
+## Run locally
+```bash
+npm install
+npm run dev
+```
+Static site (Vite + React + Tailwind + Recharts). No backend, no login, no API keys.
+Finished decisions are saved in the browser's localStorage.
+
+_Educational tool, not financial advice._
