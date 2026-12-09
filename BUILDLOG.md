@@ -115,10 +115,10 @@
   (1 invest, 1 don't, 1 research more): no majority."
 
 ## 4. The course model inside the app and where the user sees it
-- **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
+- **Hypotheses and evidence** → Step 1 "The tip" (claim read from the pasted tip + "I'm wrong if" taps, Hype X-ray marks hype vs checkable facts), Step 2 "Evidence room" (scores + X-ray on each card)
 - **Good process vs good outcome (judging decisions, not results)** → "Decision history" screen: 5 process checks + 2×2 after marking "hypothesis held / failed"
 - **All five theories with this session's numbers** → "Why this works" screen (from the verdict and the Start screen)
-- **CRAAP test** → Step 2 "Evidence room", expandable score breakdown on each card
+- **CRAAP test** → Step 1 "The tip" (score of the pasted tip) and Step 2 "Evidence room", "How this score was built" breakdown on each card
 - **Risk vs uncertainty** → Step 3 "Risk simulator" ("We can't estimate these probabilities" checkbox + explanation) and the Risk section of Step 6 "Final verdict"
 - **Behavioural biases (overconfidence, herding, confirmation bias, FOMO)** → Step 4 "Bias analysis" ("What your data shows" cards + 5-question questionnaire) and the "Biases detected" chips on Step 6 "Final verdict"
 - **Group decisions / groupthink** → Step 5 "Independent voting" + groupthink warning on Step 6 "Final verdict"
