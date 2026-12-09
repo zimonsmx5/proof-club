@@ -109,10 +109,14 @@ export function scoreEvidence(p) {
   if (penalty) add("Hype language", -penalty, 0, hypeFlags.join(" · "));
 
   const score = Math.max(0, Math.min(100, breakdown.reduce((s, b) => s + b.points, 0)));
+  return { score, ...gradeFor(score), breakdown, hypeFlags };
+}
+
+// Grade + colour thresholds, shared so rescaled scores use the same bands.
+export function gradeFor(score) {
   const grade = score >= 75 ? "Strong evidence" : score >= 50 ? "Some evidence" : score >= 25 ? "Weak evidence" : "Pure hype";
   const color = score >= 75 ? "green" : score >= 50 ? "yellow" : score >= 25 ? "orange" : "red";
-
-  return { score, grade, color, breakdown, hypeFlags };
+  return { grade, color };
 }
 
 // Example:

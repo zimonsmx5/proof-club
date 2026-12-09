@@ -5,6 +5,7 @@ import { Start, GroupSetup } from './screens/Start'
 import { Proposal, proposalCard, scoreProposal } from './screens/Proposal'
 import { Evidence } from './screens/Evidence'
 import { Vote } from './screens/Vote'
+import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
 import { Placeholder } from './screens/Placeholder'
 import { newSession } from './lib/session'
@@ -58,8 +59,7 @@ export default function App() {
     content = {
       1: <Proposal {...props} onNext={proposalNext} />,
       2: <Evidence {...props} />,
-      3: <Placeholder {...props} title="📉 Risk simulator"
-           text="Coming in the next build step. For now the verdict uses default scenarios: −30% (25%), +5% (50%), +40% (25%)." />,
+      3: <Risk {...props} />,
       4: <Placeholder {...props} title="🧠 Bias analysis"
            text="Questionnaire coming in a later build step. Biases are already detected from your data and shown on the verdict." />,
       5: <Vote {...props} />,

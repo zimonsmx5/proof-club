@@ -29,6 +29,7 @@ export function riskStats(session) {
     worstEur: Math.round((amount * worstPct) / 100), // negative = loss
     worstLoss: Math.max(0, Math.round((-amount * worstPct) / 100)),
     cantEstimate: scenarios.cantEstimate,
+    confirmed: !!scenarios.confirmed,
   }
 }
 
@@ -134,17 +135,18 @@ export function computeVerdict(session) {
   const biases = detectBiases(session).filter((b) => b.detected)
 
   const research = []
+  if (!risk.confirmed) research.push('The group has not completed the risk simulator (step 3) yet.')
   if (ev.avgFor < 50) research.push(`Average "For" evidence score is ${ev.avgFor}/100 (below 50).`)
   if (risk.cantEstimate) research.push(`The group couldn't estimate the probabilities: this is uncertainty, not risk.`)
   if (votes.researchMost) research.push(`"Research more" got the most votes (${votes.counts.research} of ${votes.n}).`)
 
   const dont = []
-  if (!risk.cantEstimate && risk.expectedPct <= 0) dont.push(`Expected return is ${risk.expectedPct}% (zero or negative).`)
+  if (risk.confirmed && !risk.cantEstimate && risk.expectedPct <= 0) dont.push(`Expected return is ${risk.expectedPct}% (zero or negative).`)
   if (votes.counts.invest < votes.n / 2) dont.push(`Only ${votes.counts.invest} of ${votes.n} voted Invest (fewer than half).`)
 
   const smaller = []
   if (biases.length >= 2) smaller.push(`${biases.length} biases detected: ${biases.map((b) => b.name).join(', ')}.`)
-  if (risk.worstLoss > 0.3 * risk.amount) smaller.push(`Worst case you could lose €${risk.worstLoss}, more than 30% of €${risk.amount}.`)
+  if (risk.confirmed && risk.worstLoss > 0.3 * risk.amount) smaller.push(`Worst case you could lose €${risk.worstLoss}, more than 30% of €${risk.amount}.`)
 
   let result, title
   if (research.length) [result, title] = ['research', 'Research more']

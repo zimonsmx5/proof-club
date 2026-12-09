@@ -18,10 +18,12 @@ export function newSession(groupName = '', members = []) {
     },
     evidence: [],
     scenarios: {
-      pessimistic: { returnPct: -30, prob: 25 },
-      realistic: { returnPct: 5, prob: 50 },
-      optimistic: { returnPct: 40, prob: 25 },
+      // Empty on purpose: the group must set its own numbers in the risk simulator.
+      pessimistic: { returnPct: 0, prob: 0 },
+      realistic: { returnPct: 0, prob: 0 },
+      optimistic: { returnPct: 0, prob: 0 },
       cantEstimate: false,
+      confirmed: false, // set when the group leaves step 3 with valid numbers
     },
     biasAnswers: {},
     votes: [],

@@ -57,7 +57,9 @@ export function Verdict({ session, onWhy, onNew }) {
 
       <Card className="space-y-1">
         <p className="text-sm font-semibold text-slate-500">3 · RISK</p>
-        {risk.cantEstimate ? (
+        {!risk.confirmed ? (
+          <p className="text-slate-600">Risk simulator not completed.</p>
+        ) : risk.cantEstimate ? (
           <p><b>Uncertainty</b>: the group couldn't put numbers on the outcomes.</p>
         ) : (
           <>
