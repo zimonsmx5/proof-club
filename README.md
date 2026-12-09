@@ -7,7 +7,7 @@ TikTok tips and group-chat FOMO.
 Hackathon challenge **F3 · Investing because TikTok said so** — "How might we help a group of young people
 make investment decisions together based on evidence, not hype?"
 
-**Live link:** _TODO: paste the Vercel production URL here_
+**Live link:** https://proof-club-plum.vercel.app
 
 ## The problem
 Young people pick investments from social-media tips and group chats. Decisions follow hype and fear of
