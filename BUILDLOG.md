@@ -18,10 +18,35 @@
    flat 1px-bordered cards, Fraunces serif headings, IBM Plex Sans body, IBM Plex Mono for every number, one ink-blue
    accent, meaning colors only for scores/warnings, a fixed bottom primary button, "STEP X / 6" headers, full-screen
    ink pass-the-phone screens and a rotated rubber-stamp verdict. Rules written into CLAUDE.md → "Design rules".
-3. **Verdict and bias detection are pure functions** (`src/lib/verdict.js`), separate from the screens, so the rules
-   from the blueprint can be tested without clicking through the app.
+3. **Evidence checker upgraded to be more accurate and harder to game** (`src/lib/evidenceScore.js`, same function
+   names and return format). Only real financial figures count as numbers (price moves like "up 300%" or "10x" don't);
+   a date in the text older than 6 months overrides the "recent" tap; "link in bio / use my code / my course / paid
+   group / signals group / affiliate / sponsored / I own / all in" set "author gains" to yes; "I'm wrong if" only
+   scores with a measurable condition (number, %, date or event like "earnings report"); a second source on the same
+   domain scores 0; new penalties for vague language (could, might, huge potential, the next big…, trust me, easy
+   money) and more hype patterns (moon, lambo, diamond hands, ape in, pump; Lithuanian "visi perka", "paskutinė
+   proga", "garantuota", "x10", "kol nevėlu"); ticked answers with nothing checkable in the text count for half.
+   **Before/after** on 9 example pitches in `src/lib/evidenceScore.cases.js` (expected grade in brackets):
+
+   | Example pitch | Before | After |
+   |---|---|---|
+   | Clear hype: TikTok 100x (Pure hype) | 11 Pure hype ✓ | 11 Pure hype ✓ |
+   | Lithuanian hype in group chat (Pure hype) | 20 Pure hype ✓ | 0 Pure hype ✓ |
+   | Crypto slang on Reddit (Pure hype) | 25 Weak ✗ | 5 Pure hype ✓ |
+   | Subtle hype: news, vague words, vague "wrong if" (Pure hype) | 55 Some ✗ | 15 Pure hype ✓ |
+   | Real figures, influencer sells a course (Weak) | 60 Some ✗ | 45 Weak ✓ |
+   | Weak but honest: a friend, testable, names a risk (Weak) | 30 Weak ✓ | 25 Weak ✓ |
+   | Strong: annual report, independent 2nd source (Strong) | 100 Strong ✓ | 100 Strong ✓ |
+   | Gaming: every box ticked, no content (Weak) | 85 Strong ✗ | 42 Weak ✓ |
+   | Gaming: same-site 2nd source, price moves as numbers (Some) | 83 Strong ✗ | 54 Some ✓ |
+   | **Matches expected grade** | **4 / 9** | **9 / 9** |
+
+   `npm test` runs these 9 grade tests plus 7 rule tests (Node's built-in test runner): 16/16 pass.
 
 ## 3. What the AI got wrong and how we fixed it
+- **Date detection counted a year twice.** In the first version of the upgraded checker, "March 2024" was also
+  matched as the bare year "2024" and treated as December 2024. The new test caught it; fixed by removing specific
+  dates (month + year, Q1 2025, 2025-03) from the text before looking for bare years.
 - **Duplicate scoring logic.** The first version of the "Verify → Reject" flow re-implemented the score/grade
   thresholds by hand for the proposal card. Fixed by giving every card an optional `wrongIf` field so one function
   (`scoreCard` → `scoreEvidence`) scores both the pitch and normal evidence.
@@ -156,3 +181,15 @@
 - Checked at 390px in headless Chrome: empty history, save from demo, Why → Back keeps it saved (no duplicate),
   mark outcome, reload (persists), delete. No console errors.
 - README: live link left as a TODO until the Vercel production URL is known.
+
+### Evidence checker upgrade (done)
+- Rules 1–7 implemented in `src/lib/evidenceScore.js`; new reasons appear as rows in the existing "How this score
+  was built" breakdown (e.g. "Newest date in the text is March 2024, more than 6 months ago", "Second source is on
+  the same site (ft.com), so it is not independent", "Unsupported claims", "Vague language"). No screens changed.
+- Rule 5 uses an optional `secondSourceUrl`, or a second link written in the evidence text; the app has no separate
+  field for it yet.
+- Tests: `src/lib/evidenceScore.test.js` + `src/lib/evidenceScore.cases.js`, run with `npm test` (16/16 pass).
+- Effect on the demo: Ana's "supply deal worth €30m" card fell from 75 to 28 (a deal value is not a financial figure
+  in the strict list, and with no link or date the ticked answers count for half). Demo verdict unchanged: Research more.
+- (Earlier design note: verdict and bias detection live in pure functions in `src/lib/verdict.js`, which is why the
+  rules could be tested without clicking through the app.)

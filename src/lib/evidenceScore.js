@@ -35,78 +35,170 @@ export const SOURCE_TYPES = {
   data: { tier: 3, label: "Data / statistics" },
 };
 
-// --- 2. Hype language detection --------------------------------------------
+// --- 2. Hype and vague language -----------------------------------------------
 const HYPE_PATTERNS = [
-  { re: /\b\d{2,}x\b|100x|10x|to the moon|🚀/i, flag: "Promises huge returns" },
-  { re: /guarantee|can'?t lose|risk[- ]?free|sure thing|never fails|always goes up/i, flag: "Claims certainty (overconfidence)" },
-  { re: /everyone|all my friends|whole (group|chat)|everybody is buying/i, flag: "'Everyone is buying' (herding)" },
-  { re: /last chance|before (it'?s too late|friday|tomorrow)|don'?t miss|fomo|now or never/i, flag: "Time pressure (fear of missing out)" },
+  { re: /\b\d{2,}x\b|\bx\d{2,}\b|to the moon|\bmoon(ing)?\b|\blambo\b|🚀/i, flag: "Promises huge returns" },
+  { re: /guarantee|garantuot|can'?t lose|risk[- ]?free|sure thing|never fails|always goes up/i, flag: "Claims certainty (overconfidence)" },
+  { re: /everyone|all my friends|whole (group|chat)|everybody is buying|visi perka|\bape[sd]? in\b/i, flag: "'Everyone is buying' (herding)" },
+  { re: /last chance|before (it'?s too late|friday|tomorrow)|don'?t miss|fomo|now or never|paskutin[eė] proga|kol nev[eė]lu/i, flag: "Time pressure (fear of missing out)" },
   { re: /insider|secret|leak|my source/i, flag: "Unverifiable 'secret' information" },
-  { re: /all in|yolo/i, flag: "'All in': no diversification" },
+  { re: /all in|yolo|diamond hands/i, flag: "'All in': no diversification" },
+  { re: /\bpump(ing|ed)?\b/i, flag: "Pump language (possible pump-and-dump)" },
 ];
 
 export function detectHype(text = "") {
   return HYPE_PATTERNS.filter((p) => p.re.test(text)).map((p) => p.flag);
 }
 
-// Detects checkable figures: numbers with %, €, $, or next to financial words.
-export function detectNumbers(text = "") {
-  return /\d[\d.,]*\s?(%|€|\$|eur|usd|m\b|bn\b|million|billion)|[€$]\s?\d|\b(revenue|profit|earnings|debt|margin|p\/e|dividend|fee)s?\b[^.]{0,40}\d/i.test(text);
+const VAGUE_PATTERNS = [
+  { re: /\b(could|might)\b/i, flag: "'could / might' instead of facts" },
+  { re: /huge potential/i, flag: "'huge potential'" },
+  { re: /the next (big|tesla|apple|nvidia|bitcoin)/i, flag: "'the next big thing'" },
+  { re: /trust me/i, flag: "'trust me'" },
+  { re: /easy money/i, flag: "'easy money'" },
+];
+
+export function detectVague(text = "") {
+  return VAGUE_PATTERNS.filter((p) => p.re.test(text)).map((p) => p.flag);
 }
 
-// --- 3. Main scoring --------------------------------------------------------
+// --- 3. Checkable financial figures --------------------------------------------
+// Only real financial figures count. Price moves ("up 300%", "10x") are not evidence.
+const FIN_WORDS = /\b(revenue|revenues|sales|turnover|profit|profits|net income|loss|losses|margin|margins|debt|earnings|eps|p\/e|pe ratio|dividend|dividends|fees?|expense ratio|ter|cash ?flow|free cash flow|ebitda|pajamos|pajam[uų]|pelnas|peln[oą]|skola|dividendai)\b/gi;
+const NUMBER = /[€$]?\s?\d[\d.,]*\s?(%|€|\$|eur|usd|m\b|bn\b|million|billion|mln|mlrd)?(x\b)?/gi;
+
+export function detectNumbers(text = "") {
+  for (const m of text.matchAll(FIN_WORDS)) {
+    const window = text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 40);
+    for (const n of window.matchAll(NUMBER)) {
+      if (!/\d/.test(n[0]) || n[2]) continue; // "10x" is a price claim, not a figure
+      if (/^(19|20)\d{2}$/.test(n[0].trim())) continue; // a year alone is not a figure
+      return true;
+    }
+  }
+  return false;
+}
+
+// --- 4. Dates in the text --------------------------------------------------------
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+// Returns the newest date mentioned in the text (end of the period named), or null.
+export function newestDate(text = "") {
+  const found = [];
+  const end = (y, m) => new Date(Date.UTC(y, m + 1, 0)); // last day of month m
+  let rest = text; // specific dates are blanked out so their year is not counted again as "the whole year"
+  const take = (re, toDate) => {
+    rest = rest.replace(re, (...m) => { found.push(toDate(m)); return " "; });
+  };
+  take(/\b((?:19|20)\d{2})-(\d{2})(?:-(\d{2}))?\b/g, (m) => end(+m[1], +m[2] - 1));
+  take(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+((?:19|20)\d{2})\b/gi,
+    (m) => end(+m[2], MONTHS.indexOf(m[1].toLowerCase())));
+  take(/\bQ([1-4])\s*((?:19|20)\d{2})\b/gi, (m) => end(+m[2], +m[1] * 3 - 1));
+  for (const m of rest.matchAll(/\b((?:19|20)\d{2})\b/g)) found.push(end(+m[1], 11));
+  return found.length ? new Date(Math.max(...found)) : null;
+}
+
+const monthYear = (d) => d.toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+// --- 5. Conflict of interest from the text ----------------------------------------
+const CONFLICT = /link in bio|use my code|my course|paid group|signals? group|affiliate|sponsored|\bi own\b|all in/i;
+
+// --- 6. Testable "wrong if" -----------------------------------------------------------
+const MEASURABLE = /\d|%|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\bQ[1-4]\b|earnings report|quarterly (report|results)|annual report|results|guidance|dividend (cut|cancel)|lawsuit|delist|bankrupt|default|regulator|ban\b/i;
+
+const domainOf = (u = "") => {
+  const m = u.toLowerCase().match(/^(?:https?:\/\/)?(?:www\.)?([^/?#\s]+)/);
+  return m ? m[1] : "";
+};
+
+// --- 7. Main scoring ---------------------------------------------------------------
 /**
  * @param {object} p
  * @param {string} p.url             optional link
  * @param {string} p.sourceType      key of SOURCE_TYPES (used if no URL)
- * @param {string} p.argument        "It will go up because ..."
+ * @param {string} p.argument        "It will go up because ..." (or the evidence text)
  * @param {string} p.wrongIf         "I'm wrong if ..."
  * @param {string} p.risk            named risk
- * @param {boolean} p.recent         source is from the last 3 months   (Currency)
- * @param {boolean} p.hasNumbers     contains checkable numbers (revenue, profit, fees) (Accuracy)
- * @param {boolean} p.secondSource   another independent source confirms it (Accuracy)
+ * @param {boolean} p.recent         user says: from the last 3 months   (Currency)
+ * @param {boolean} p.hasNumbers     optional override; otherwise detected from the text (Accuracy)
+ * @param {boolean} p.secondSource   user says: another independent source confirms it (Accuracy)
+ * @param {string} p.secondSourceUrl optional link to the second source (else a second link in the text is used)
  * @param {string} p.authorGains     "no" | "yes" | "unknown"  — does the author profit if you buy? (Purpose)
+ * @param {Date}   p.now             optional "today" (for tests)
  * @returns {{score:number, grade:string, color:string, breakdown:Array, hypeFlags:string[]}}
  */
 export function scoreEvidence(p) {
   const breakdown = [];
   const add = (criterion, points, max, why) => breakdown.push({ criterion, points, max, why });
+  const text = `${p.argument || ""} ${p.text || ""}`;
+  const now = p.now || new Date();
 
   // Authority (0–30)
   const src = p.url ? detectSource(p.url) : SOURCE_TYPES[p.sourceType] || { tier: 0, label: "No source given" };
   const authority = Math.round((Math.min(src.tier, 3) / 3) * 30);
   add("Authority: who made it?", authority, 30, src.label);
 
-  // Currency (0–10)
-  add("Currency: is it recent?", p.recent ? 10 : 0, 10,
-    p.recent ? "From the last 3 months" : "Old or undated: prices and facts may have changed");
+  // Currency (0–10): a date in the text older than 6 months overrides the tap.
+  const newest = newestDate(text);
+  const sixMonthsAgo = new Date(now); sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+  const stale = newest && newest < sixMonthsAgo;
+  const recent = !!p.recent && !stale;
+  add("Currency: is it recent?", recent ? 10 : 0, 10,
+    stale ? `Newest date in the text is ${monthYear(newest)}, more than 6 months ago`
+      : recent ? "From the last 3 months" : "Old or undated: prices and facts may have changed");
 
-  // Accuracy (0–25) — numbers detected automatically from the text unless passed in
-  const hasNumbers = typeof p.hasNumbers === "boolean" ? p.hasNumbers : detectNumbers(`${p.argument || ""} ${p.text || ""}`);
+  // Accuracy (0–25)
+  const hasNumbers = typeof p.hasNumbers === "boolean" ? p.hasNumbers : detectNumbers(text);
   add("Accuracy: checkable numbers?", hasNumbers ? 15 : 0, 15,
-    hasNumbers ? "Contains numbers you can verify" : "No numbers: only opinions");
-  add("Accuracy: confirmed elsewhere?", p.secondSource ? 10 : 0, 10,
-    p.secondSource ? "A second, independent source agrees" : "Only one source");
+    hasNumbers ? "Contains financial figures you can verify (revenue, profit, debt…)"
+      : "No financial figures: price moves and opinions are not evidence");
+  const links = text.match(/https?:\/\/[^\s)]+/g) || [];
+  const secondUrl = p.secondSourceUrl || links.find((l) => domainOf(l) !== "" && l !== p.url) || "";
+  const sameDomain = p.secondSource && p.url && secondUrl && domainOf(secondUrl) === domainOf(p.url);
+  add("Accuracy: confirmed elsewhere?", p.secondSource && !sameDomain ? 10 : 0, 10,
+    sameDomain ? `Second source is on the same site (${domainOf(p.url)}), so it is not independent`
+      : p.secondSource ? "A second, independent source agrees" : "Only one source");
 
-  // Purpose (0–15)
-  const purposePts = p.authorGains === "no" ? 15 : p.authorGains === "unknown" ? 5 : 0;
+  // Purpose (0–15): conflict-of-interest words in the text override the tap.
+  const conflict = text.match(CONFLICT);
+  const gains = conflict ? "yes" : p.authorGains;
+  const purposePts = gains === "no" ? 15 : gains === "unknown" ? 5 : 0;
   add("Purpose: does the author gain if you buy?", purposePts, 15,
-    p.authorGains === "no" ? "No obvious conflict of interest"
-      : p.authorGains === "unknown" ? "Unknown: check if they own it or sell something"
+    conflict ? `Yes: the text says "${conflict[0]}", so the author profits if you buy`
+      : gains === "no" ? "No obvious conflict of interest"
+      : gains === "unknown" ? "Unknown: check if they own it or sell something"
       : "Yes: they profit from your trust (conflict of interest)");
 
   // Hypothesis quality (0–20)
-  const hasWrongIf = (p.wrongIf || "").trim().length > 8;
+  const wrongIf = (p.wrongIf || "").trim();
+  const testable = wrongIf.length > 8 && MEASURABLE.test(wrongIf);
+  add("Hypothesis: says when it would be wrong?", testable ? 10 : 0, 10,
+    testable ? "Testable: names a measurable condition that would prove it wrong"
+      : wrongIf.length > 8 ? "Too vague to test: add a number, date or event (e.g. 'next earnings report shows falling revenue')"
+      : "Not testable: no 'I'm wrong if'");
   const hasRisk = (p.risk || "").trim().length > 8;
-  add("Hypothesis: says when it would be wrong?", hasWrongIf ? 10 : 0, 10,
-    hasWrongIf ? "Testable: names what would prove it wrong" : "Not testable: no 'I'm wrong if'");
   add("Risk: names what could go wrong?", hasRisk ? 10 : 0, 10,
     hasRisk ? "Risk is named" : "No risk named");
 
+  // Ticked boxes with nothing in the text to back them up count for half.
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const unsupported = !hasNumbers && !newest && (!p.url || words < 8);
+  if (unsupported) {
+    const ticked = breakdown.filter((b) => /^(Authority|Currency|Accuracy|Purpose)/.test(b.criterion))
+      .reduce((t, b) => t + b.points, 0);
+    const cut = Math.round(ticked / 2);
+    if (cut) add("Unsupported claims", -cut, 0, "Nothing in the text can be checked (no figures, no dates), so the ticked answers count for half");
+  }
+
   // Hype penalty (up to −20)
-  const hypeFlags = detectHype(`${p.argument || ""} ${p.wrongIf || ""}`);
+  const hypeFlags = detectHype(`${p.argument || ""} ${p.text || ""} ${p.wrongIf || ""}`);
   const penalty = Math.min(hypeFlags.length * 7, 20);
   if (penalty) add("Hype language", -penalty, 0, hypeFlags.join(" · "));
+
+  // Vague-language penalty (up to −12)
+  const vague = detectVague(`${text} ${p.wrongIf || ""}`);
+  const vaguePenalty = Math.min(vague.length * 4, 12);
+  if (vaguePenalty) add("Vague language", -vaguePenalty, 0, vague.join(" · "));
 
   const score = Math.max(0, Math.min(100, breakdown.reduce((s, b) => s + b.points, 0)));
   return { score, ...gradeFor(score), breakdown, hypeFlags };
@@ -118,8 +210,3 @@ export function gradeFor(score) {
   const color = score >= 75 ? "green" : score >= 50 ? "yellow" : score >= 25 ? "orange" : "red";
   return { grade, color };
 }
-
-// Example:
-// scoreEvidence({ url: "https://www.tiktok.com/@maxrich.money/...", argument: "NEXA is the next 100x, get in before Friday",
-//   wrongIf: "", risk: "", recent: true, hasNumbers: false, secondSource: false, authorGains: "unknown" })
-// → low score, grade "Pure hype", flags: huge returns + time pressure
