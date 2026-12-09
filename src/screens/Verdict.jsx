@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
-import { Button, Euro, Notice } from '../components/ui'
+import { Button, Euro, MonoNums, Notice } from '../components/ui'
 import { computeVerdict, evidenceStats, riskStats, signed, voteStats } from '../lib/verdict'
 import { HISTORY_KEY, loadHistory } from '../lib/session'
 
@@ -105,7 +105,7 @@ export function Verdict({ session, onWhy, onNew, onBack }) {
         <p className="mb-2 font-medium">Reasons</p>
         {verdict.reasons.length ? (
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            {verdict.reasons.map((r) => <li key={r}>{r}</li>)}
+            {verdict.reasons.map((r) => <li key={r}><MonoNums>{r}</MonoNums></li>)}
           </ul>
         ) : <p className="text-sm">Good evidence, positive expected return, a majority for investing and a worst case the group can carry.</p>}
       </section>

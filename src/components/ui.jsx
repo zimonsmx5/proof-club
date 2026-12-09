@@ -132,3 +132,11 @@ export function Euro({ value, signed = false }) {
   const sign = value < 0 ? '−' : signed && value > 0 ? '+' : ''
   return <span className="font-mono">{sign}€{Math.abs(value)}</span>
 }
+
+// Sets every number, %, € amount and date inside running text in the mono font (design rule).
+const NUM_RE = /([−-]?€?\d(?:[\d.,]*\d)?(?:%|m\b)?(?:\/\d+)?)/g
+export function MonoNums({ children }) {
+  if (typeof children !== 'string') return children
+  return children.split(NUM_RE).map((part, i) =>
+    i % 2 ? <span key={i} className="font-mono">{part}</span> : part)
+}

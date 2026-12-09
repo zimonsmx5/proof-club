@@ -12,7 +12,7 @@ const STEPS = [
   ['Verdict', 'A decision based on the file, with the reasons written down.'],
 ]
 
-export function Start({ onNew, onDemo, onHistory }) {
+export function Start({ onNew, onDemo, onHistory, onWhy }) {
   return (
     <div>
       <h1 className="text-[2.5rem] font-semibold">One investment, decided on evidence.</h1>
@@ -36,6 +36,7 @@ export function Start({ onNew, onDemo, onHistory }) {
       <div className="mt-8 space-y-3">
         <Button variant="secondary" onClick={onDemo}>Try the demo case</Button>
         <Button variant="secondary" onClick={onHistory}>Decision history</Button>
+        <Button variant="ghost" onClick={onWhy}>Why this works</Button>
       </div>
 
       <BottomBar>

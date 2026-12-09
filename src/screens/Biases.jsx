@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
-import { Button, Card, Choice } from '../components/ui'
+import { Button, Card, Choice, MonoNums } from '../components/ui'
 import { Handoff } from '../components/Handoff'
 import { detectBiases } from '../lib/verdict'
 
@@ -24,7 +24,7 @@ function BiasCard({ bias }) {
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">{bias.explanation}</p>
-      <p className="mt-3 text-sm">{bias.reason}</p>
+      <p className="mt-3 text-sm"><MonoNums>{bias.reason}</MonoNums></p>
     </div>
   )
 }

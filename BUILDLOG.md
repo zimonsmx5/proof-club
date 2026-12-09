@@ -51,6 +51,7 @@
 
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
+- **All five theories with this session's numbers** → "Why this works" screen (from the verdict and the Start screen)
 - **CRAAP test** → Step 2 "Evidence room", expandable score breakdown on each card
 - **Risk vs uncertainty** → Step 3 "Risk simulator" ("We can't estimate these probabilities" checkbox + explanation) and the Risk section of Step 6 "Final verdict"
 - **Behavioural biases (overconfidence, herding, confirmation bias, FOMO)** → Step 4 "Bias analysis" ("What your data shows" cards + 5-question questionnaire) and the "Biases detected" chips on Step 6 "Final verdict"
@@ -120,3 +121,16 @@
   verdict: "Research more", 4 biases detected, worst case €210. The header says "demo file · fictional".
 - Card scoring moved from the screen files into `src/lib/cards.js` so the demo (and later history) can reuse it.
 - Small fix: negative percentages in the verdict now use a real minus sign ("−1%").
+
+### Build step 6 — "Why this works" (done)
+- New screen with one card per theory: Hypotheses and evidence, CRAAP test, Risk versus uncertainty,
+  Overconfidence / herding / confirmation bias / FOMO, Group decisions and groupthink. Each card has the idea in one
+  plain sentence, "Where it acts in the app" (names the step), and "In this file" with this session's own numbers
+  (e.g. demo: "'I'm wrong if' left empty", CRAAP averages per criterion, "Expected return −1%", "4 of 4 detected",
+  "Votes: 2 invest, 0 don't invest, 1 research more").
+- Opened from the verdict ("Why this works", Back returns to the verdict) and from the Start screen. Without a
+  session it shows the theory and "Start a decision or try the demo to see your own numbers here."
+- Design-rule fix: numbers inside sentences (bias reasons, verdict reasons, "In this file" lines) are now set in
+  IBM Plex Mono via a small `MonoNums` helper. The first version of its pattern also caught the comma or full stop
+  after a number ("€210,"); fixed so a number always ends in a digit.
+- Checked at 390px: demo flow start → verdict → Why → Back, and the full manual flow, both with no console errors.

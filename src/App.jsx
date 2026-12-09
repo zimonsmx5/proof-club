@@ -8,6 +8,7 @@ import { Vote } from './screens/Vote'
 import { Risk } from './screens/Risk'
 import { Verdict } from './screens/Verdict'
 import { Biases } from './screens/Biases'
+import { Why } from './screens/Why'
 import { newSession } from './lib/session'
 import { demoSession } from './lib/demo'
 
@@ -16,6 +17,12 @@ export default function App() {
   const [screen, setScreen] = useState('start')
   const [step, setStep] = useState(1)
   const [session, setSession] = useState(null)
+  const [whyFrom, setWhyFrom] = useState('start') // screen to return to from "Why this works"
+  const openWhy = (from) => {
+    setWhyFrom(from)
+    setScreen('why')
+    window.scrollTo(0, 0)
+  }
 
   const update = (patch) => setSession((s) => ({ ...s, ...patch }))
   const goHome = () => setScreen('start')
@@ -46,6 +53,7 @@ export default function App() {
           setScreen('step')
         }}
         onHistory={() => setScreen('history')}
+        onWhy={() => openWhy('start')}
       />
     )
   } else if (screen === 'setup') {
@@ -67,12 +75,13 @@ export default function App() {
       3: <Risk {...props} />,
       4: <Biases {...props} />,
       5: <Vote {...props} />,
-      6: <Verdict session={session} onBack={back} onWhy={() => setScreen('why')} onNew={() => setScreen('setup')} />,
+      6: <Verdict session={session} onBack={back} onWhy={() => openWhy('step')} onNew={() => setScreen('setup')} />,
     }[step]
+  } else if (screen === 'why') {
+    content = <Why session={session} onBack={() => setScreen(whyFrom)} />
   } else {
     content = (
-      <StepHeader title={screen === 'history' ? 'Decision history' : 'Why this works'}
-        lead="This part of the file is not built yet." onBack={session ? () => setScreen('step') : goHome} />
+      <StepHeader title="Decision history" lead="This part of the file is not built yet." onBack={goHome} />
     )
   }
 
