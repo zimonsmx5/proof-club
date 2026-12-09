@@ -6,23 +6,22 @@ const YNU = [
   { value: 'unknown', label: "Don't know" },
 ]
 
+const QUESTIONS = [
+  ['recent', 'Is it from the last 3 months?'],
+  ['secondSource', 'Does a second, independent source confirm it?'],
+  ['authorGains', 'Does the author gain if you buy?'],
+]
+
 // The 3 quick taps used for both the proposal source and evidence cards.
 export function QuickTaps({ value, onChange }) {
-  const set = (k) => (v) => onChange({ ...value, [k]: v })
   return (
-    <div className="space-y-3">
-      <div>
-        <p className="mb-1 text-sm font-semibold text-slate-700">Is it from the last 3 months?</p>
-        <Choice options={YNU} value={value.recent} onChange={set('recent')} />
-      </div>
-      <div>
-        <p className="mb-1 text-sm font-semibold text-slate-700">Does a second, independent source confirm it?</p>
-        <Choice options={YNU} value={value.secondSource} onChange={set('secondSource')} />
-      </div>
-      <div>
-        <p className="mb-1 text-sm font-semibold text-slate-700">Does the author gain if you buy?</p>
-        <Choice options={YNU} value={value.authorGains} onChange={set('authorGains')} />
-      </div>
+    <div className="space-y-4">
+      {QUESTIONS.map(([k, q]) => (
+        <div key={k}>
+          <p className="mb-1.5 text-sm font-medium">{q}</p>
+          <Choice label={q} options={YNU} value={value[k]} onChange={(v) => onChange({ ...value, [k]: v })} />
+        </div>
+      ))}
     </div>
   )
 }

@@ -24,6 +24,46 @@ risk, biases, independent vote, verdict — so the decision rests on evidence in
 - Footer on every screen: "Educational tool, not financial advice."
 - Existing file to use: `src/lib/evidenceScore.js` (evidence rating).
 
+## Design rules
+Concept: **"the evidence file"**: a research dossier / case file that a serious investment club fills in.
+Not a startup landing page, not a crypto app. Apply to every screen, now and in all later steps.
+
+**Colors (only these)**
+- Paper background `#F4F1EA`, card background `#FBF9F4`, ink text `#1A1A1A`, muted text `#6B665C`, lines `#D9D3C7`.
+- ONE accent for actions: deep ink blue `#1F3A5F`.
+- Meaning colors, ONLY for scores and warnings: evidence green `#2F6B3F`, caution amber `#B7791F`, hype red `#B3261E`.
+- No gradients, purple, neon, glassmorphism, glow or dark mode.
+- Contrast note: amber is only 3.2:1 on paper, so it is used for bars, borders and large bold text (stamp, big
+  score numbers) only, never for body text. Muted text is not used on the ink background (use the line color there).
+
+**Typography (Google Fonts)**
+- Headings: "Fraunces" (serif), confident sizes, tight line height. Body: "IBM Plex Sans".
+- Every number, score, %, € amount and date: "IBM Plex Mono" with tabular numbers.
+- Sentence case everywhere; no ALL CAPS paragraphs (short mono labels like "STEP 2 / 6" are fine).
+
+**Layout and components**
+- Mobile-first 390px, generous spacing, one main task per screen.
+- Cards are flat: 1px border in the line color, radius 6px max, no drop shadows.
+- Primary button: full width, fixed at the bottom of the screen within thumb reach.
+- Step header: small mono label "STEP 2 / 6" + serif title + one plain sentence explaining the step.
+- Evidence score: large mono number (e.g. "62") with a thin horizontal bar underneath, colored by grade, plus the grade in words.
+- Hype flags: small outlined chips in hype red, not filled blobs.
+- "For" and "Against" evidence: two clearly separated tabs, labelled in words, not only by color.
+- Final verdict: a rubber stamp on the case file: bordered, rotated −2deg, mono uppercase, colored by result.
+- Pass-the-phone screens: full-screen ink background, big serif name ("Hand the phone to Ben"), one button.
+
+**Avoid (AI-slop tells)**
+- Emoji as icons or in headings. Use no icons, or lucide-react line icons (1.5px stroke) only where they add meaning.
+- Hero sections, marketing slogans, "Unlock / Empower / Revolutionize" copy.
+- Gradient text, rounded-2xl everywhere, big shadows, centered everything, rainbow badges, placeholder lorem text.
+
+**Copy tone:** direct, calm, like a good finance lecturer. "Your pitch has no source we can check."
+not "Oops! Looks like something's missing 😅". Short, plain and specific.
+
+**Accessibility:** text contrast ≥ 4.5:1, tap targets ≥ 44px, never rely on color alone (always add a word or label).
+
+---
+
 ## Data model
 ```js
 session = {

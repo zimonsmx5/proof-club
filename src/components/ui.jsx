@@ -1,15 +1,15 @@
-// Shared mobile-first UI pieces.
+// Shared UI pieces — "evidence file" design (see CLAUDE.md → Design rules).
 
 export function Button({ children, variant = 'primary', className = '', ...props }) {
   const styles = {
-    primary: 'bg-indigo-600 text-white active:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-500',
-    secondary: 'bg-white text-indigo-700 border-2 border-indigo-200 active:bg-indigo-50 disabled:opacity-50',
-    ghost: 'bg-transparent text-slate-600 active:bg-slate-200',
-    danger: 'bg-red-600 text-white active:bg-red-700',
+    primary: 'bg-accent text-white disabled:bg-line disabled:text-muted',
+    secondary: 'border border-accent bg-card text-accent disabled:opacity-50',
+    ghost: 'text-accent underline underline-offset-4',
+    danger: 'border border-hype bg-card text-hype',
   }
   return (
     <button
-      className={`w-full min-h-12 rounded-xl px-4 py-3 text-base font-semibold transition ${styles[variant]} ${className}`}
+      className={`min-h-12 w-full rounded-md px-4 py-3 text-base font-medium transition-opacity active:opacity-80 ${styles[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -18,24 +18,29 @@ export function Button({ children, variant = 'primary', className = '', ...props
 }
 
 export function Card({ children, className = '' }) {
-  return <div className={`rounded-2xl bg-white p-4 shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-md border border-line bg-card p-4 ${className}`}>{children}</div>
+}
+
+// Small section label inside a card.
+export function Label({ children, className = '' }) {
+  return <p className={`text-sm font-medium text-muted ${className}`}>{children}</p>
 }
 
 export function Field({ label, hint, children }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-semibold text-slate-700">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-sm text-muted">{hint}</span>}
     </label>
   )
 }
 
 const inputCls =
-  'w-full min-h-12 rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-base focus:border-indigo-500 focus:outline-none'
+  'w-full min-h-12 rounded-md border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent'
 
-export function TextInput(props) {
-  return <input className={inputCls} {...props} />
+export function TextInput({ className = '', ...props }) {
+  return <input className={`${inputCls} ${className}`} {...props} />
 }
 
 export function TextArea(props) {
@@ -46,27 +51,25 @@ export function Select({ options, ...props }) {
   return (
     <select className={inputCls} {...props}>
       {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
+        <option key={o.value} value={o.value}>{o.label}</option>
       ))}
     </select>
   )
 }
 
-// Row of big tap buttons, one selected.
-export function Choice({ options, value, onChange }) {
+// Segmented control: one option selected.
+export function Choice({ options, value, onChange, label }) {
   return (
-    <div className="flex gap-2">
-      {options.map((o) => (
+    <div role="radiogroup" aria-label={label} className="flex overflow-hidden rounded-md border border-line">
+      {options.map((o, i) => (
         <button
           key={o.value}
           type="button"
+          role="radio"
+          aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`min-h-12 flex-1 rounded-xl border-2 px-2 py-2 text-sm font-semibold ${
-            value === o.value
-              ? 'border-indigo-600 bg-indigo-600 text-white'
-              : 'border-slate-200 bg-white text-slate-700'
+          className={`min-h-11 flex-1 px-2 text-sm font-medium ${i > 0 ? 'border-l border-line' : ''} ${
+            value === o.value ? 'bg-accent text-white' : 'bg-card text-ink'
           }`}
         >
           {o.label}
@@ -76,18 +79,26 @@ export function Choice({ options, value, onChange }) {
   )
 }
 
-const BAR = { green: 'bg-green-500', yellow: 'bg-yellow-400', orange: 'bg-orange-500', red: 'bg-red-500' }
-const TXT = { green: 'text-green-700', yellow: 'text-yellow-700', orange: 'text-orange-700', red: 'text-red-700' }
+export const GRADE_COLOR = { green: 'good', yellow: 'caution', orange: 'hype', red: 'hype' }
+const BAR = { good: 'bg-good', caution: 'bg-caution', hype: 'bg-hype' }
+const NUM = { good: 'text-good', caution: 'text-caution', hype: 'text-hype' }
 
-export function ScoreBar({ score, grade, color }) {
+// Large mono number, thin bar underneath, grade in words (never color alone).
+export function Score({ score, grade, color, size = 'lg' }) {
+  const c = GRADE_COLOR[color]
   return (
     <div>
-      <div className="flex justify-between text-sm">
-        <span className={`font-semibold ${TXT[color]}`}>{grade}</span>
-        <span className="font-mono font-bold">{score}/100</span>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={`font-mono font-semibold leading-none ${NUM[c]} ${size === 'lg' ? 'text-5xl' : 'text-3xl'}`}>
+          {score}
+        </span>
+        <span className="text-right text-sm">
+          <span className="font-medium">{grade}</span>
+          <span className="font-mono text-muted"> · out of 100</span>
+        </span>
       </div>
-      <div className="mt-1 h-3 w-full overflow-hidden rounded-full bg-slate-200">
-        <div className={`h-full ${BAR[color]}`} style={{ width: `${score}%` }} />
+      <div className="mt-2 h-1 w-full bg-line">
+        <div className={`h-full ${BAR[c]}`} style={{ width: `${score}%` }} />
       </div>
     </div>
   )
@@ -96,12 +107,28 @@ export function ScoreBar({ score, grade, color }) {
 export function HypeChips({ flags }) {
   if (!flags?.length) return null
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1.5">
       {flags.map((f) => (
-        <span key={f} className="rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700">
-          ⚠ {f}
+        <span key={f} className="rounded-sm border border-hype px-2 py-0.5 text-xs font-medium text-hype">
+          Hype: {f}
         </span>
       ))}
     </div>
   )
+}
+
+// Calm notice with a colored left rule and a word label; text stays ink for contrast.
+export function Notice({ tone = 'caution', title, children }) {
+  const rule = { caution: 'border-caution', hype: 'border-hype', good: 'border-good', info: 'border-accent' }[tone]
+  return (
+    <div className={`border-l-4 ${rule} bg-card py-3 pr-3 pl-4`}>
+      {title && <p className="font-medium">{title}</p>}
+      <div className="text-sm">{children}</div>
+    </div>
+  )
+}
+
+export function Euro({ value, signed = false }) {
+  const sign = value < 0 ? '−' : signed && value > 0 ? '+' : ''
+  return <span className="font-mono">{sign}€{Math.abs(value)}</span>
 }

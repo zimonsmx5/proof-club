@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Layout } from './components/Layout'
-import { Button, Card } from './components/ui'
+import { Layout, StepHeader } from './components/Layout'
 import { Start, GroupSetup } from './screens/Start'
 import { Proposal, proposalCard, scoreProposal } from './screens/Proposal'
 import { Evidence } from './screens/Evidence'
@@ -39,7 +38,7 @@ export default function App() {
     content = (
       <Start
         onNew={() => setScreen('setup')}
-        onDemo={() => alert('Demo comes in a later build step.')}
+        onDemo={() => alert('The demo case comes in a later build step.')}
         onHistory={() => setScreen('history')}
       />
     )
@@ -60,22 +59,20 @@ export default function App() {
       1: <Proposal {...props} onNext={proposalNext} />,
       2: <Evidence {...props} />,
       3: <Risk {...props} />,
-      4: <Placeholder {...props} title="🧠 Bias analysis"
-           text="Questionnaire coming in a later build step. Biases are already detected from your data and shown on the verdict." />,
+      4: <Placeholder {...props} step={4} title="Bias analysis" nextLabel="Continue to the vote"
+           text="The questionnaire comes in the next build. Biases are already detected from your data and listed in the verdict." />,
       5: <Vote {...props} />,
-      6: <Verdict session={session} onWhy={() => setScreen('why')} onNew={() => setScreen('setup')} />,
+      6: <Verdict session={session} onBack={back} onWhy={() => setScreen('why')} onNew={() => setScreen('setup')} />,
     }[step]
   } else {
     content = (
-      <Card className="space-y-3">
-        <p>Coming soon.</p>
-        <Button variant="ghost" onClick={session ? () => setScreen('step') : goHome}>← Back</Button>
-      </Card>
+      <StepHeader title={screen === 'history' ? 'Decision history' : 'Why this works'}
+        lead="This part of the file is not built yet." onBack={session ? () => setScreen('step') : goHome} />
     )
   }
 
   return (
-    <Layout step={screen === 'step' ? step : null} onHome={goHome}>
+    <Layout onHome={goHome}>
       {content}
     </Layout>
   )

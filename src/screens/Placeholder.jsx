@@ -1,13 +1,14 @@
-import { Button, Card } from '../components/ui'
+import { BottomBar, StepHeader } from '../components/Layout'
+import { Button } from '../components/ui'
 
-// Temporary stand-in for steps 3 and 4 until they are built.
-export function Placeholder({ title, text, onNext, onBack }) {
+// Temporary stand-in for step 4 until it is built.
+export function Placeholder({ step, title, text, nextLabel, onNext, onBack }) {
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">{title}</h2>
-      <Card><p className="text-slate-600">{text}</p></Card>
-      <Button onClick={onNext}>Next →</Button>
-      <Button variant="ghost" onClick={onBack}>← Back</Button>
+    <div>
+      <StepHeader step={step} title={title} lead={text} onBack={onBack} />
+      <BottomBar>
+        <Button onClick={onNext}>{nextLabel}</Button>
+      </BottomBar>
     </div>
   )
 }

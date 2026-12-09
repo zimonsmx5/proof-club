@@ -1,4 +1,32 @@
 @import "tailwindcss";
 
-html, body, #root { min-height: 100%; }
-body { background: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+@theme {
+  --color-paper: #F4F1EA;
+  --color-card: #FBF9F4;
+  --color-ink: #1A1A1A;
+  --color-muted: #6B665C;
+  --color-line: #D9D3C7;
+  --color-accent: #1F3A5F;
+  --color-good: #2F6B3F;
+  --color-caution: #B7791F;
+  --color-hype: #B3261E;
+
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+@layer base {
+  html, body, #root { min-height: 100%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { font-family: var(--font-serif); line-height: 1.1; letter-spacing: -0.01em; }
+  input[type="range"] { accent-color: var(--color-accent); }
+  input[type="checkbox"] { accent-color: var(--color-accent); }
+}
+
+.font-mono { font-variant-numeric: tabular-nums; }

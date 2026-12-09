@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Button, Card, Choice, Field, HypeChips, ScoreBar, Select, TextArea, TextInput } from '../components/ui'
+import { BottomBar, StepHeader } from '../components/Layout'
+import { Button, Card, Choice, Field, HypeChips, Label, Notice, Score, Select, TextArea, TextInput } from '../components/ui'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { QuickTaps, SOURCE_OPTIONS } from '../components/QuickTaps'
 import { detectNumbers, gradeFor, scoreEvidence } from '../lib/evidenceScore'
 import { evidenceStats } from '../lib/verdict'
@@ -26,69 +28,74 @@ export function scoreCard(c) {
   return { ...raw, score, ...gradeFor(score), breakdown, rawPoints: Math.max(0, rawPoints), maxPoints }
 }
 
+const SIDE = { for: 'For', against: 'Against' }
+
 function EvidenceCard({ card, members, onVerify }) {
   const [open, setOpen] = useState(false)
   const [verifying, setVerifying] = useState(false)
   const others = members.filter((m) => m !== card.author)
   const [verifier, setVerifier] = useState(others[0] || '')
-  const canVerify = card.secondSource === 'yes' && !card.checkedBy
+  const canVerify = card.secondSource === 'yes' && !card.checkedBy && others.length > 0
 
   return (
-    <Card className="space-y-2">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-slate-500">
-          {card.author}
-          {card.id === 'proposal' && ' · original pitch'}
-        </p>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${card.side === 'for' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-          {card.side === 'for' ? 'FOR' : 'AGAINST'}
-        </span>
+    <Card className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2 text-sm">
+        <span className="font-medium">{card.author}{card.id === 'proposal' && <span className="text-muted"> · original pitch</span>}</span>
+        <span className="font-mono text-xs text-muted">{SIDE[card.side].toUpperCase()}</span>
       </div>
-      <p className="text-slate-900">{card.text}</p>
-      {card.url && <p className="truncate text-xs text-indigo-700">{card.url}</p>}
-      <ScoreBar {...card.score} />
+      <p>{card.text}</p>
+      {card.url && <p className="truncate font-mono text-xs text-muted">{card.url}</p>}
+      <Score {...card.score} size="sm" />
       <HypeChips flags={card.score.hypeFlags} />
       {card.checkedBy && (
-        <p className={`text-xs font-semibold ${card.checkResult === 'rejected' ? 'text-red-700' : 'text-green-700'}`}>
-          ✔ Checked by {card.checkedBy} — second source {card.checkResult}
+        <p className={`text-sm font-medium ${card.checkResult === 'rejected' ? 'text-hype' : 'text-good'}`}>
+          Checked by {card.checkedBy}: second source {card.checkResult}.
         </p>
       )}
-      <button className="min-h-10 text-sm font-semibold text-indigo-700" onClick={() => setOpen(!open)}>
-        {open ? '▲ Hide breakdown' : '▼ Why this score? (CRAAP breakdown)'}
+      <button className="flex min-h-11 items-center gap-1 text-sm font-medium text-accent" onClick={() => setOpen(!open)}
+        aria-expanded={open}>
+        {open ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}
+        How this score was built
       </button>
       {open && (
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-2 text-sm">
           {card.score.breakdown.map((b) => (
-            <li key={b.criterion} className="flex justify-between gap-2 border-b border-slate-100 pb-1">
+            <li key={b.criterion} className="flex justify-between gap-3 border-b border-line pb-2">
               <span>
-                <b>{b.criterion}</b>
-                <br />
-                <span className="text-slate-500">{b.why}</span>
+                <span className="font-medium">{b.criterion}</span>
+                <span className="block text-muted">{b.why}</span>
               </span>
-              <span className={`shrink-0 font-mono ${b.points < 0 ? 'text-red-600' : ''}`}>
+              <span className={`shrink-0 font-mono ${b.points < 0 ? 'text-hype' : ''}`}>
                 {b.points}{b.max ? `/${b.max}` : ''}
               </span>
             </li>
           ))}
-          <li className="pt-1 text-xs text-slate-500">
-            Total {card.score.rawPoints} of {card.score.maxPoints} possible points → scaled to{' '}
-            <b>{card.score.score}/100</b>
+          <li className="text-muted">
+            Total <span className="font-mono">{card.score.rawPoints}</span> of{' '}
+            <span className="font-mono">{card.score.maxPoints}</span> possible points, scaled to{' '}
+            <span className="font-mono font-medium text-ink">{card.score.score}/100</span>.
           </li>
         </ul>
       )}
-      {canVerify && others.length > 0 && !verifying && (
-        <Button variant="secondary" onClick={() => setVerifying(true)}>🔎 Verify second source</Button>
+      {canVerify && !verifying && (
+        <Button variant="secondary" onClick={() => setVerifying(true)}>Verify the second source</Button>
       )}
       {verifying && (
-        <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+        <div className="space-y-3 border-t border-line pt-3">
           <p className="text-sm">
-            Hand the phone to someone else. Did you find the second, independent source {card.author} mentioned?
+            Someone other than {card.author} checks this. Did you find the independent second source?
           </p>
-          <Select value={verifier} onChange={(e) => setVerifier(e.target.value)}
-            options={others.map((m) => ({ value: m, label: m }))} />
+          <Field label="Checked by">
+            <Select value={verifier} onChange={(e) => setVerifier(e.target.value)}
+              options={others.map((m) => ({ value: m, label: m }))} />
+          </Field>
           <div className="flex gap-2">
-            <Button onClick={() => { onVerify(card.id, verifier, 'confirmed'); setVerifying(false) }}>Confirm</Button>
-            <Button variant="danger" onClick={() => { onVerify(card.id, verifier, 'rejected'); setVerifying(false) }}>Reject</Button>
+            <Button variant="secondary" onClick={() => { onVerify(card.id, verifier, 'confirmed'); setVerifying(false) }}>
+              Confirmed
+            </Button>
+            <Button variant="danger" onClick={() => { onVerify(card.id, verifier, 'rejected'); setVerifying(false) }}>
+              Not found
+            </Button>
           </div>
         </div>
       )}
@@ -106,39 +113,45 @@ function AddEvidence({ members, onSave, onCancel }) {
   const ok = c.text.trim().length > 5
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">➕ Add evidence</h2>
-      <Card className="space-y-4">
-        <Field label="Who is adding it?">
+    <div className="space-y-6">
+      <StepHeader step={2} title="Add evidence" onBack={onCancel}
+        lead="One fact or argument per card. Numbers you can check score higher than opinions." />
+      <Card className="space-y-5">
+        <Field label="Added by">
           <Select value={c.author} onChange={set('author')} options={members.map((m) => ({ value: m, label: m }))} />
         </Field>
         <div>
-          <p className="mb-1 text-sm font-semibold text-slate-700">Side</p>
-          <Choice value={c.side} onChange={(side) => setC({ ...c, side })}
-            options={[{ value: 'for', label: '👍 For' }, { value: 'against', label: '👎 Against' }]} />
+          <p className="mb-1.5 text-sm font-medium">This evidence is</p>
+          <Choice label="Side" value={c.side} onChange={(side) => setC({ ...c, side })}
+            options={[{ value: 'for', label: 'For buying' }, { value: 'against', label: 'Against buying' }]} />
         </div>
-        <Field label="The evidence" hint={detectNumbers(c.text) ? '✔ Contains checkable numbers' : 'Tip: include numbers you can check (revenue, %, €).'}>
-          <TextArea value={c.text} onChange={set('text')} placeholder="e.g. Debt rose to €40m, more than 2x revenue" />
+        <Field label="The evidence"
+          hint={detectNumbers(c.text) ? 'Contains numbers you can check.' : 'No checkable numbers yet (revenue, %, €).'}>
+          <TextArea value={c.text} onChange={set('text')} placeholder="Debt rose to €40m, twice last year's revenue" />
         </Field>
-        <Field label="Link (optional)">
-          <TextInput type="url" value={c.url} onChange={set('url')} placeholder="https://…" />
+      </Card>
+      <Card className="space-y-5">
+        <Field label="Source link">
+          <TextInput type="url" value={c.url} onChange={set('url')} placeholder="https://" />
         </Field>
         {!c.url && (
-          <Field label="…or source type">
+          <Field label="No link? Pick the source type">
             <Select value={c.sourceType} onChange={set('sourceType')} options={SOURCE_OPTIONS} />
           </Field>
         )}
         <QuickTaps value={c} onChange={setC} />
       </Card>
-      <Card className="space-y-2">
-        <ScoreBar {...score} />
+      <Card className="space-y-3">
+        <Label>Score of this card</Label>
+        <Score {...score} size="sm" />
         <HypeChips flags={score.hypeFlags} />
       </Card>
-      <Button disabled={!ok}
-        onClick={() => onSave({ ...c, id: crypto.randomUUID(), hasNumbers: detectNumbers(c.text), score })}>
-        Save evidence
-      </Button>
-      <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+      <BottomBar>
+        <Button disabled={!ok}
+          onClick={() => onSave({ ...c, id: crypto.randomUUID(), hasNumbers: detectNumbers(c.text), score })}>
+          Add to the file
+        </Button>
+      </BottomBar>
     </div>
   )
 }
@@ -179,45 +192,50 @@ export function Evidence({ session, update, onNext, onBack }) {
   const shown = evidence.filter((c) => c.side === tab)
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">🔬 Evidence room</h2>
-      <p className="text-sm text-slate-600">
-        Pass the phone. Everyone adds evidence — especially reasons it could <b>fail</b>.
-      </p>
-      <Choice value={tab} onChange={setTab} options={[
-        { value: 'for', label: `👍 For (${stats.nFor})` },
-        { value: 'against', label: `👎 Against (${stats.nAgainst})` },
-      ]} />
-      {shown.length === 0 && (
-        <Card className="text-center text-slate-500">No {tab === 'for' ? '"For"' : '"Against"'} evidence yet.</Card>
-      )}
-      {shown.map((c) => (
-        <EvidenceCard key={c.id} card={c} members={group.members} onVerify={onVerify} />
-      ))}
-      <Button variant="secondary" onClick={() => setAdding(true)}>➕ Add evidence</Button>
+    <div className="space-y-6">
+      <StepHeader step={2} title="Evidence room" onBack={onBack}
+        lead="Pass the phone. Each person adds evidence, including reasons this could fail." />
 
-      <Card className="grid grid-cols-2 gap-2 text-center">
-        <div>
-          <p className="text-xs font-semibold text-green-700">FOR</p>
-          <p className="text-2xl font-extrabold">{stats.avgFor}</p>
-          <p className="text-xs text-slate-500">avg score · {stats.nFor} card(s)</p>
+      <div className="grid grid-cols-2 divide-x divide-line rounded-md border border-line bg-card">
+        {['for', 'against'].map((side) => (
+          <div key={side} className="p-3">
+            <p className="text-sm font-medium">{SIDE[side]}</p>
+            <p className="font-mono text-3xl font-semibold">{side === 'for' ? stats.avgFor : stats.avgAgainst}</p>
+            <p className="text-xs text-muted">
+              average score · {(() => { const n = side === 'for' ? stats.nFor : stats.nAgainst; return <><span className="font-mono">{n}</span> {n === 1 ? 'card' : 'cards'}</> })()}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <Choice label="Show evidence" value={tab} onChange={setTab} options={[
+          { value: 'for', label: `For (${stats.nFor})` },
+          { value: 'against', label: `Against (${stats.nAgainst})` },
+        ]} />
+        <div className="mt-4 space-y-4">
+          {shown.length === 0 && (
+            <p className="border border-dashed border-line p-4 text-sm text-muted">
+              No evidence {tab === 'for' ? 'for' : 'against'} buying yet.
+            </p>
+          )}
+          {shown.map((c) => (
+            <EvidenceCard key={c.id} card={c} members={group.members} onVerify={onVerify} />
+          ))}
         </div>
-        <div>
-          <p className="text-xs font-semibold text-red-700">AGAINST</p>
-          <p className="text-2xl font-extrabold">{stats.avgAgainst}</p>
-          <p className="text-xs text-slate-500">avg score · {stats.nAgainst} card(s)</p>
-        </div>
-      </Card>
+      </div>
+
+      <Button variant="secondary" onClick={() => setAdding(true)}>Add evidence</Button>
 
       {stats.nAgainst === 0 && (
-        <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
-          🛑 Add at least one <b>Against</b> card to continue. Only looking for reasons you're right is
-          <b> confirmation bias</b>.
-        </p>
+        <Notice tone="caution" title="Add at least one card against buying.">
+          Only collecting reasons you are right is confirmation bias. The file stays open until someone argues the
+          other side.
+        </Notice>
       )}
-      <Button disabled={stats.nAgainst === 0} onClick={onNext}>Next: Risk →</Button>
-      <Button variant="ghost" onClick={onBack}>← Back</Button>
+      <BottomBar>
+        <Button disabled={stats.nAgainst === 0} onClick={onNext}>Continue to risk</Button>
+      </BottomBar>
     </div>
   )
 }
-

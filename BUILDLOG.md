@@ -13,7 +13,12 @@
 ## 2. Three biggest changes
 1. **The pitch is evidence too.** The proposal's own source is turned into the first "For" card in the Evidence room,
    so a TikTok tip is scored with the same CRAAP checklist as everything else and pulls down the "For" average.
-2. **Verdict and bias detection are pure functions** (`src/lib/verdict.js`), separate from the screens, so the rules
+2. **Redesign as "the evidence file".** The first UI was generic AI-app styling (indigo/violet gradients, emoji
+   headings, rounded-2xl cards, shadows, a marketing hero). Replaced with a research-dossier look: paper background,
+   flat 1px-bordered cards, Fraunces serif headings, IBM Plex Sans body, IBM Plex Mono for every number, one ink-blue
+   accent, meaning colors only for scores/warnings, a fixed bottom primary button, "STEP X / 6" headers, full-screen
+   ink pass-the-phone screens and a rotated rubber-stamp verdict. Rules written into CLAUDE.md → "Design rules".
+3. **Verdict and bias detection are pure functions** (`src/lib/verdict.js`), separate from the screens, so the rules
    from the blueprint can be tested without clicking through the app.
 
 ## 3. What the AI got wrong and how we fixed it
@@ -32,6 +37,12 @@
   Fixed: scenarios now start at 0% / 0%, the group must set them in the risk simulator (probabilities must sum to 100
   or "We can't estimate" must be ticked), and the verdict only applies the risk rules once `scenarios.confirmed` is
   set; otherwise it says "Research more — the group has not completed the risk simulator".
+
+- **The first UI looked AI-generated** (gradients, purple, emoji as icons, hero slogan "Evidence, not hype.",
+  cute copy). Fixed with the design rules in CLAUDE.md and a full restyle of every screen.
+- **Caution amber fails text contrast** (3.2:1 on paper, needs 4.5:1). Fixed by using amber only for bars, borders,
+  and large bold text (stamp, big score numbers); warning text stays ink with an amber rule beside it. Muted grey
+  also fails on the ink pass-the-phone background, so those screens use the line color for secondary text.
 
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
@@ -72,3 +83,15 @@
   explanation; the verdict then says "Research more".
 - Fixes in this step: evidence scores rescaled to 100, verdict uses only the group's own scenarios (see section 3).
 - Recharts makes the bundle ~630 kB (build warns about chunk size; harmless for now).
+
+### Design pass — "the evidence file" (done)
+- Design rules added to CLAUDE.md and applied to every existing screen: Start, group setup, Proposal, Evidence room
+  (+ Add evidence), Risk simulator, Bias placeholder, Vote (intro, hand-off, ballot, reveal), Verdict.
+- Theme tokens in `src/index.css` (Tailwind v4 `@theme`), Google Fonts in `index.html`, lucide-react for 3 line icons
+  (back, expand/collapse, remove member) at 1.5px stroke. No emoji left in the UI.
+- Fixed bottom action bar (rendered through a portal from each screen) holds the primary button and the
+  "Educational tool, not financial advice." footer, so the footer is visible on every screen.
+- Evidence score: large mono number + thin bar + grade in words. For/Against tabs are labelled in words.
+- Verdict stamp: double border, −2deg, mono uppercase, green / amber / red by result, with a dated "CASE CLOSED" line.
+- Checked every screen at 390px with headless Chrome (Playwright script outside the repo), the full flow from start
+  to verdict ran with no console errors. Small fixes from that check: "−€40" chart ticks, "1 card" plural.
