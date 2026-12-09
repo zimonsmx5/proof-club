@@ -26,7 +26,7 @@ export function scoreCard(c) {
 export function proposalCard(p) {
   return {
     id: 'proposal', author: p.proposer, side: 'for',
-    text: [p.hypothesis, p.reason].filter(Boolean).join(' — '),
+    text: p.tip?.trim() || [p.hypothesis, p.reason].filter(Boolean).join(' — '),
     wrongIf: p.wrongIf, url: p.sourceUrl, sourceType: p.sourceType,
     recent: p.recent || 'unknown', secondSource: p.secondSource || 'unknown', authorGains: p.authorGains || 'unknown',
   }

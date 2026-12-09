@@ -1,6 +1,6 @@
 # Proof Club
 
-**Evidence, not hype.** A pass-the-phone web app that walks a group of young investors (e.g. a student
+**Paste the tip. See the hype. Decide on evidence.** A pass-the-phone web app that walks a group of young investors (e.g. a student
 investment club) through one investment decision in 6 steps, so the decision rests on evidence instead of
 TikTok tips and group-chat FOMO.
 
@@ -16,10 +16,10 @@ missing out (FOMO), not a plan or evidence.
 ## How to use it (6 steps)
 0. **Gut check** — before any evidence, each member secretly records Invest / Don't invest and how sure they are.
    Nothing is shown until the verdict, which compares it with the final vote ("Gut vs evidence").
-1. **Proposal** — who proposes what, how much, "It will go up because…", "I'm wrong if…", and the source.
-   The source gets a live evidence score; hype words show up as red chips.
-2. **Evidence room** — everyone adds evidence For and Against (pass the phone). Each card gets a CRAAP-based
-   score. You can't continue without at least one Against card.
+1. **The tip** — paste the caption, message or link. The **Hype X-ray** marks hype red and checkable facts green;
+   asset, claim, source, date and figures are filled in automatically. Tap what would prove you wrong.
+2. **Evidence room** — everyone pastes evidence and taps For or Against (pass the phone). Each card gets an
+   automatic CRAAP-based score and its own X-ray. You can't continue without at least one Against card.
 3. **Risk simulator** — pessimistic / realistic / optimistic scenarios → expected return and worst case.
 4. **Bias analysis** — quick questionnaire + biases detected from the group's own data.
 5. **Independent vote** — each member votes in secret; all votes are revealed at once.

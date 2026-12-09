@@ -218,3 +218,45 @@ export function gradeFor(score) {
   const color = score >= 75 ? "green" : score >= 50 ? "yellow" : score >= 25 ? "orange" : "red";
   return { grade, color };
 }
+
+// --- 8. Hype X-ray ------------------------------------------------------------------
+// Splits text into segments: hype phrases (red, with a short label) and checkable facts (green, with a label).
+const HYPE_LABELS = ["huge returns", "certainty", "herding", "time pressure", "secret info", "all in", "pump"];
+const OFFICIAL = /\b(annual report|quarterly (report|results)|company report|official filing|investor relations|sec\.gov|eurostat|central bank)\b/gi;
+
+export function xray(text = "") {
+  const marks = [];
+  const add = (re, kind, label) => {
+    const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+    for (const m of text.matchAll(g)) {
+      if (!m[0].trim()) continue;
+      let end = m.index + m[0].length;
+      while (end < text.length && /[a-zA-Zą-žĄ-Ž]/.test(text[end]) && /[a-zA-Zą-žĄ-Ž]$/.test(m[0])) end++; // whole word: "guaranteed"
+      marks.push({ start: m.index, end, kind, label });
+    }
+  };
+  HYPE_PATTERNS.forEach((p, i) => add(p.re, "hype", HYPE_LABELS[i]));
+  VAGUE_PATTERNS.forEach((p) => add(p.re, "hype", "vague"));
+  add(CONFLICT, "hype", "author gains");
+  // Facts: a financial word and the figure next to it, deal values with an amount, dates, official sources.
+  add(/\b(revenue|revenues|sales|turnover|profit|net income|net loss|loss|margin|debt|earnings|eps|p\/e|dividend|fees?|cash ?flow|ebitda)\b[^.;\n]{0,25}?[€$]?\d[\d.,]*\s?(%|m\b|bn\b|million|billion|€)?/gi, "fact", "figure");
+  add(/[€$]\s?\d[\d.,]*\s?(m|bn|million|billion)?\b[^.;\n]{0,20}?\b(deal|contract|order|orders)\b|\b(deal|contract|orders?)\b[^.;\n]{0,25}?[€$]\s?\d[\d.,]*\s?(m|bn|million|billion)?\b/gi, "fact", "figure");
+  add(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(19|20)\d{2}\b|\bQ[1-4]\s*(19|20)\d{2}\b|\b(19|20)\d{2}-\d{2}(-\d{2})?\b/gi, "fact", "date");
+  add(OFFICIAL, "fact", "official source");
+  for (const m of text.matchAll(/https?:\/\/[^\s)]+/g)) {
+    const t = detectSource(m[0]).tier;
+    if (t >= 2) marks.push({ start: m.index, end: m.index + m[0].length, kind: "fact", label: "checkable source" });
+  }
+  // Keep the earliest, then longest, non-overlapping marks.
+  marks.sort((a, b) => a.start - b.start || b.end - a.end);
+  const segs = [];
+  let pos = 0;
+  for (const m of marks) {
+    if (m.start < pos) continue;
+    if (m.start > pos) segs.push({ text: text.slice(pos, m.start) });
+    segs.push({ text: text.slice(m.start, m.end), kind: m.kind, label: m.label });
+    pos = m.end;
+  }
+  if (pos < text.length) segs.push({ text: text.slice(pos) });
+  return segs;
+}

@@ -4,7 +4,7 @@ import { BottomBar, StepHeader } from '../components/Layout'
 import { Button, Card, Field, TextInput } from '../components/ui'
 
 const STEPS = [
-  ['Proposal', 'What to buy, why, and what would prove you wrong.'],
+  ['The tip', 'Paste it. Hype is marked red, checkable facts green.'],
   ['Evidence', 'Arguments for and against, each scored on source quality.'],
   ['Risk', 'Three scenarios, their odds, and the worst case in euros.'],
   ['Biases', 'What your answers and your data say about your thinking.'],
@@ -15,11 +15,8 @@ const STEPS = [
 export function Start({ onNew, onDemo, onHistory, onWhy }) {
   return (
     <div className="anim-enter">
-      <h1 className="text-[2.5rem] font-semibold">One investment, decided on evidence.</h1>
-      <p className="mt-3 text-muted">
-        For a group that heard a tip online or in a group chat. Pass one phone around and work through six steps
-        before anyone puts money in.
-      </p>
+      <h1 className="text-[2.25rem] font-semibold">Paste the tip. See the hype. Decide on evidence.</h1>
+      <p className="mt-3 text-muted">For a group deciding on a tip from social media or a group chat, on one phone.</p>
 
       <ol className="mt-8 border-t border-line">
         {STEPS.map(([name, text], i) => (

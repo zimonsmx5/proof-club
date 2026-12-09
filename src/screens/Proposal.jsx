@@ -1,81 +1,123 @@
+import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
-import { Button, Card, Field, HypeChips, Label, Score, Select, TextArea, TextInput } from '../components/ui'
-import { QuickTaps, SOURCE_OPTIONS } from '../components/QuickTaps'
+import { Button, Card, Field, Label, Score, Select, TextArea, TextInput } from '../components/ui'
+import { SOURCE_OPTIONS } from '../components/QuickTaps'
+import { XRay } from '../components/XRay'
+import { AskOnce } from '../components/AskOnce'
 import { scoreProposal } from '../lib/cards'
-import { proposalHype } from '../lib/verdict'
+import { autodetect, parseTip } from '../lib/autodetect'
+
+const WRONG_IF = [
+  'The price drops 20% from today',
+  'The next earnings report misses expectations',
+  'No progress on the claim in 3 months',
+]
+
+// Editable chip: a small labelled input that looks like a tag.
+function ChipInput({ label, value, onChange, wide }) {
+  return (
+    <label className={`flex min-h-11 items-center gap-2 rounded-md border border-line bg-card px-3 ${wide ? 'w-full' : ''}`}>
+      <span className="shrink-0 font-mono text-xs text-muted">{label}</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
+        className="min-w-0 flex-1 bg-transparent py-2 font-medium focus:outline-none" />
+    </label>
+  )
+}
 
 export function Proposal({ session, update, onNext, onBack }) {
   const p = session.proposal
-  const set = (k) => (e) => update({ proposal: { ...p, [k]: e.target.value } })
+  const patch = (x) => update({ proposal: { ...p, ...x } })
+  const set = (k) => (e) => patch({ [k]: e.target.value })
+  const [custom, setCustom] = useState(p.wrongIf && !WRONG_IF.includes(p.wrongIf))
+  const detected = autodetect(p.tip || '')
+
+  // Pasting fills everything that can be read from the text; the chips stay editable.
+  const onTip = (tip) => {
+    const d = autodetect(tip)
+    const { asset, claim } = parseTip(tip)
+    patch({
+      tip, asset: asset || p.asset, hypothesis: claim, sourceUrl: d.url,
+      sourceType: d.sourceType || p.sourceType, recent: d.recent || p.recent,
+      secondSource: d.secondSource, authorGains: d.authorGains,
+    })
+  }
+
   const score = scoreProposal(p)
-  const hype = proposalHype(p)
   const ok = p.asset.trim() && Number(p.amount) > 0 && p.hypothesis.trim()
-  const noSource = !p.sourceUrl.trim() && ['tiktok', 'groupchat'].includes(p.sourceType)
+  const srcLabel = SOURCE_OPTIONS.find((o) => o.value === p.sourceType)?.label
 
   return (
     <div className="anim-enter space-y-6">
-      <StepHeader step={1} title="The proposal" onBack={onBack}
-        lead="Write down what you want to buy and why, in a way the group can check later." />
+      <StepHeader step={1} title="The tip" onBack={onBack} lead="Paste what your group saw. The app reads it for you." />
 
-      <Card className="space-y-5">
-        <Field label="Proposed by">
-          <Select value={p.proposer} onChange={set('proposer')}
-            options={session.group.members.map((m) => ({ value: m, label: m }))} />
-        </Field>
-        <Field label="Asset">
-          <TextInput value={p.asset} onChange={set('asset')} placeholder="Company, fund or coin name" />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Type">
-            <Select value={p.assetType} onChange={set('assetType')} options={[
-              { value: 'stock', label: 'Stock' }, { value: 'fund', label: 'Fund' },
-              { value: 'crypto', label: 'Crypto' }, { value: 'other', label: 'Other' }]} />
-          </Field>
-          <Field label="Amount (€)">
-            <TextInput type="number" inputMode="decimal" min="1" className="font-mono" value={p.amount}
-              onChange={set('amount')} />
-          </Field>
-        </div>
-      </Card>
+      <TextArea rows={5} value={p.tip || ''} onChange={(e) => onTip(e.target.value)}
+        placeholder="Paste the tip your group got (caption, message or link)" aria-label="The tip" />
 
-      <Card className="space-y-5">
-        <Field label="It will go up because…">
-          <TextArea value={p.hypothesis} onChange={set('hypothesis')} placeholder="Revenue grew 20% last year and…" />
-        </Field>
-        <Field label="I'm wrong if…" hint="A hypothesis you can test says what would prove it wrong.">
-          <TextArea value={p.wrongIf} onChange={set('wrongIf')} placeholder="Next quarter's revenue falls" />
-        </Field>
-        <Field label="Why buy it now?">
-          <TextArea value={p.reason} onChange={set('reason')} />
-        </Field>
-        <HypeChips flags={hype} />
-      </Card>
+      {p.tip?.trim() && (
+        <>
+          <XRay text={p.tip} />
 
-      <Card className="space-y-5">
-        <Label>Where did this idea come from?</Label>
-        <Field label="Source link">
-          <TextInput type="url" value={p.sourceUrl} onChange={set('sourceUrl')} placeholder="https://" />
-        </Field>
-        {!p.sourceUrl && (
-          <Field label="No link? Pick the source type">
-            <Select value={p.sourceType} onChange={set('sourceType')} options={SOURCE_OPTIONS} />
-          </Field>
-        )}
-        <QuickTaps
-          value={{ recent: p.recent, secondSource: p.secondSource, authorGains: p.authorGains }}
-          onChange={(v) => update({ proposal: { ...p, ...v } })}
-        />
-      </Card>
+          <div className="space-y-2">
+            <Label>Read from the tip (tap to edit)</Label>
+            <div className="flex flex-wrap gap-2">
+              <ChipInput label="ASSET" value={p.asset} onChange={(asset) => patch({ asset })} />
+              <span className="flex min-h-11 items-center rounded-md border border-line bg-card px-3 text-sm">
+                <span className="mr-2 font-mono text-xs text-muted">SOURCE</span>{srcLabel || 'not found'}
+              </span>
+            </div>
+            <ChipInput wide label="CLAIM" value={p.hypothesis} onChange={(hypothesis) => patch({ hypothesis })} />
+          </div>
 
-      <Card className="space-y-3">
-        <Label>Evidence score of this pitch</Label>
-        <Score {...score} />
-        {noSource && <p className="text-sm">Your pitch has no source we can check.</p>}
-        {hype.length > 0 && <p className="text-sm">Hype language lowers the score. See the flags above.</p>}
-      </Card>
+          <AskOnce detected={detected} value={p} onChange={patch} />
+
+          <div>
+            <p className="mb-1.5 text-sm font-medium">I'm wrong if…</p>
+            <div className="space-y-2">
+              {WRONG_IF.map((w) => (
+                <button key={w} type="button" onClick={() => { setCustom(false); patch({ wrongIf: w }) }}
+                  className={`min-h-11 w-full rounded-md border px-3 text-left ${!custom && p.wrongIf === w ? 'border-accent bg-accent text-white' : 'border-line bg-card'}`}>
+                  {w}
+                </button>
+              ))}
+              <button type="button" onClick={() => { setCustom(true); patch({ wrongIf: '' }) }}
+                className={`min-h-11 w-full rounded-md border px-3 text-left ${custom ? 'border-accent bg-accent text-white' : 'border-line bg-card'}`}>
+                Something else
+              </button>
+              {custom && <TextInput autoFocus value={p.wrongIf} onChange={set('wrongIf')} placeholder="Revenue falls below €40m in 2027" />}
+            </div>
+          </div>
+
+          <Card className="space-y-3">
+            <Label>Evidence score of this tip</Label>
+            <Score {...score} />
+          </Card>
+
+          <details className="rounded-md border border-line bg-card p-4">
+            <summary className="min-h-11 cursor-pointer content-center font-medium">Add details (optional)</summary>
+            <div className="mt-4 space-y-4">
+              <Field label="Proposed by">
+                <Select value={p.proposer} onChange={set('proposer')}
+                  options={session.group.members.map((m) => ({ value: m, label: m }))} />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Type">
+                  <Select value={p.assetType} onChange={set('assetType')} options={[
+                    { value: 'stock', label: 'Stock' }, { value: 'fund', label: 'Fund' },
+                    { value: 'crypto', label: 'Crypto' }, { value: 'other', label: 'Other' }]} />
+                </Field>
+                <Field label="Amount (€)">
+                  <TextInput type="number" inputMode="decimal" min="1" className="font-mono" value={p.amount} onChange={set('amount')} />
+                </Field>
+              </div>
+              <Field label="Source type">
+                <Select value={p.sourceType} onChange={set('sourceType')} options={SOURCE_OPTIONS} />
+              </Field>
+            </div>
+          </details>
+        </>
+      )}
 
       <BottomBar>
-        {!ok && <p className="text-center text-sm text-muted">Fill in asset, amount and "It will go up because".</p>}
         <Button disabled={!ok} onClick={onNext}>Continue to evidence</Button>
       </BottomBar>
     </div>

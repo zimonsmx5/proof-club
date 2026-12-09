@@ -11,8 +11,18 @@
 > Commit after each step but do NOT push. I push myself with GitHub Desktop.
 
 ## 2. Three biggest changes
-1. **The pitch is evidence too.** The proposal's own source is turned into the first "For" card in the Evidence room,
-   so a TikTok tip is scored with the same CRAAP checklist as everything else and pulls down the "For" average.
+1. **Lecturer feedback → less writing, automatic checker, Hype X-ray.** Feedback: too much writing for users, the
+   yes/no checklist was too simple, and the app needed something unique. Step 1 is now one box, "Paste the tip your
+   group got (caption, message or link)"; asset ($TICKER or capitalised name), claim, source (from the link or words
+   like "TikTok", "annual report", "Reuters"), date, financial figures and conflicts of interest are read
+   automatically (`src/lib/autodetect.js` on top of `evidenceScore.js`) and shown as editable chips. "I'm wrong if"
+   is a tap (price drops 20% / next earnings report misses / no progress in 3 months / something else); proposer,
+   amount and type sit under a collapsed "Add details (optional)". The three yes/no checklist taps are gone: the app
+   only asks what it cannot detect, as one tap (where it is from, if no source is found; is it recent, if no date is
+   found). Adding evidence in Step 2 is the same: paste text or a link, one tap For/Against. The unique part is the
+   **Hype X-ray**: the pasted text with hype phrases highlighted in red ("to the moon" · HUGE RETURNS, "before
+   Friday" · TIME PRESSURE, "use my code" · AUTHOR GAINS) and checkable facts in green ("revenue fell 22%" · FIGURE,
+   "Q3 2026" · DATE, "quarterly report" · OFFICIAL SOURCE), in Step 1 and on every evidence card.
 2. **Redesign as "the evidence file".** The first UI was generic AI-app styling (indigo/violet gradients, emoji
    headings, rounded-2xl cards, shadows, a marketing hero). Replaced with a research-dossier look: paper background,
    flat 1px-bordered cards, Fraunces serif headings, IBM Plex Sans body, IBM Plex Mono for every number, one ink-blue
@@ -275,3 +285,24 @@
   (10 graded pitches + 7 rule tests).
 - Checked in headless Chrome at 375×812: Start buttons in view, full demo as You (gut → 6 steps → vote → reveal of 4 →
   verdict), manual 3-member flow, gut check flow, history; no console errors.
+
+### Lecturer feedback: paste the tip, automatic checker, Hype X-ray (done)
+- Step 1 "The tip": paste box → Hype X-ray → editable chips (asset, source, claim) → at most two one-tap questions
+  (source, recency) only when not detected → "I'm wrong if" taps → score → "Add details (optional)" collapsed.
+- Step 2 "Add evidence": For/Against tap, paste box, X-ray, one-tap question only if needed, score, "Added by".
+  Each evidence card shows the X-ray instead of plain text.
+- Auto-detection (`src/lib/autodetect.js`): source type from the link tier or words; recency from the newest date
+  (within 6 months = recent); second source = two different sites linked or "confirmed by / also reported by";
+  author gains = conflict words ("link in bio", "use my code"…) → yes, official/news source → no, else unknown.
+- Hype X-ray (`xray()` in `evidenceScore.js`, `src/components/XRay.jsx`): reuses the hype, vague-language and
+  conflict patterns; facts = financial figure phrases, deal values with an amount, dates, official sources and
+  links to professional or official sites. Each mark has a word label (never color alone); marks extend to the whole
+  word ("guaranteed", not "guarantee" + "d" — fixed after the first browser check).
+- Start screen headline: "Paste the tip. See the hype. Decide on evidence."; step 01 is now "The tip". Both bottom
+  buttons still visible at 375×812.
+- Demo: the pitch and both evidence cards are pasted text read by the same detection (pitch 0 Pure hype with
+  "Link in bio" detected as author gains; Ana's €30m deal news 63 Some evidence; Cia's annual report + Reuters link
+  88 Strong). Verdict still Research more.
+- (Earlier change kept: the pitch is the first "For" evidence card, so a TikTok tip pulls down the For average.)
+- Checked in headless Chrome at 375×812: manual paste flow, demo as You, gut check, history; no console errors.
+  `npm test` 17/17.

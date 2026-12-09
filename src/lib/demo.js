@@ -4,6 +4,7 @@
 import { newSession } from './session.js'
 import { detectNumbers } from './evidenceScore.js'
 import { proposalCard, scoreCard } from './cards.js'
+import { autodetect, parseTip } from './autodetect.js'
 
 const card = (c) => ({ ...c, hasNumbers: detectNumbers(c.text), score: scoreCard(c) })
 
@@ -11,34 +12,41 @@ export function demoSession() {
   const s = newSession('Demo investment club', ['Ana', 'Ben', 'Cia', 'You'])
   s.demo = true
 
+  // The tip is pasted text; everything else is read from it, like in the real Step 1.
+  const tip = '🚀 Voltra Battery ($VOLT) is the next 100x battery stock, everyone on my feed is buying it. ' +
+    'Price will double, get in before Friday! Link in bio https://www.tiktok.com/@demo.finfluencer/video/1'
+  const t = autodetect(tip)
   s.proposal = {
+    ...s.proposal,
+    tip,
     proposer: 'Ben',
     asset: 'Voltra Battery (fictional)',
     assetType: 'stock',
     amount: 300,
-    hypothesis: 'Voltra is the next 100x battery stock, everyone on my feed is buying it',
+    hypothesis: parseTip(tip).claim,
     wrongIf: '',
-    reason: 'The video says the price will double, so get in before Friday',
-    sourceUrl: 'https://www.tiktok.com/@demo.finfluencer/video/1',
-    sourceType: 'tiktok',
-    recent: 'yes',
-    secondSource: 'no',
-    authorGains: 'unknown',
+    reason: '',
+    sourceUrl: t.url,
+    sourceType: t.sourceType,
+    recent: t.recent || 'unknown',
+    secondSource: t.secondSource,
+    authorGains: t.authorGains,
   }
 
+  // Evidence cards are pasted text too; source, date, figures and conflicts are detected.
+  const pasted = (id, author, side, text, extra = {}) => {
+    const d = autodetect(text)
+    return card({ id, author, side, text, url: d.url, sourceType: d.sourceType || 'groupchat',
+      recent: d.recent || 'unknown', secondSource: d.secondSource, authorGains: d.authorGains, ...extra })
+  }
   s.evidence = [
     card(proposalCard(s.proposal)),
-    card({
-      id: 'demo-for-1', author: 'Ana', side: 'for',
-      text: 'News article: Voltra signed a supply deal with a carmaker worth €30m over 3 years.',
-      url: '', sourceType: 'news', recent: 'unknown', secondSource: 'no', authorGains: 'no',
-    }),
-    card({
-      id: 'demo-against-1', author: 'Cia', side: 'against',
-      text: 'Annual report: revenue fell 18% to €42m last year and the company lost €15m. Debt is €120m, almost 3x revenue.',
-      url: '', sourceType: 'company', recent: 'yes', secondSource: 'yes', authorGains: 'no',
-      checkedBy: 'Ana', checkResult: 'confirmed',
-    }),
+    pasted('demo-for-1', 'Ana', 'for',
+      'News article: Voltra signed a supply deal with a carmaker worth €30m over 3 years.'),
+    pasted('demo-against-1', 'Cia', 'against',
+      'Voltra annual report, Nov 2026: revenue fell 18% to €42m, net loss €15m, debt €120m (almost 3x revenue). ' +
+      'Also reported by https://www.reuters.com/markets/voltra',
+      { checkedBy: 'Ana', checkResult: 'confirmed' }),
   ]
 
   s.scenarios = {

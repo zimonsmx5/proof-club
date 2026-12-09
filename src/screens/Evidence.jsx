@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { BottomBar, StepHeader } from '../components/Layout'
-import { Button, Card, Choice, Field, HypeChips, Label, Notice, Score, Select, TextArea, TextInput } from '../components/ui'
+import { Button, Card, Choice, Field, Label, Notice, Score, Select, TextArea } from '../components/ui'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { QuickTaps, SOURCE_OPTIONS } from '../components/QuickTaps'
+import { XRay } from '../components/XRay'
+import { AskOnce } from '../components/AskOnce'
+import { autodetect } from '../lib/autodetect'
 import { detectNumbers } from '../lib/evidenceScore'
 import { scoreCard } from '../lib/cards'
 import { evidenceStats } from '../lib/verdict'
@@ -22,10 +24,8 @@ function EvidenceCard({ card, members, onVerify }) {
         <span className="font-medium">{card.author}{card.id === 'proposal' && <span className="text-muted"> · original pitch</span>}</span>
         <span className="font-mono text-xs text-muted">{SIDE[card.side].toUpperCase()}</span>
       </div>
-      <p>{card.text}</p>
-      {card.url && <p className="truncate font-mono text-xs text-muted">{card.url}</p>}
+      <XRay text={card.text} />
       <Score {...card.score} size="sm" />
-      <HypeChips flags={card.score.hypeFlags} />
       {card.checkedBy && (
         <p className={`text-sm font-medium ${card.checkResult === 'rejected' ? 'text-hype' : 'text-good'}`}>
           Checked by {card.checkedBy}: second source {card.checkResult}.
@@ -83,52 +83,44 @@ function EvidenceCard({ card, members, onVerify }) {
 }
 
 function AddEvidence({ members, onSave, onCancel }) {
-  const [c, setC] = useState({
-    author: members[0], side: 'against', text: '', url: '', sourceType: 'news',
-    recent: 'unknown', secondSource: 'unknown', authorGains: 'unknown',
-  })
-  const set = (k) => (e) => setC({ ...c, [k]: e.target.value })
-  const score = scoreCard(c)
-  const ok = c.text.trim().length > 5
+  const [author, setAuthor] = useState(members[0])
+  const [side, setSide] = useState(null)
+  const [text, setText] = useState('')
+  const [asked, setAsked] = useState({})
+  const detected = autodetect(text)
+  const card = {
+    author, side: side || 'against', text, url: detected.url,
+    sourceType: detected.sourceType || asked.sourceType || 'groupchat',
+    recent: detected.recent || asked.recent || 'unknown',
+    secondSource: detected.secondSource, authorGains: detected.authorGains,
+  }
+  const score = scoreCard(card)
+  const ok = text.trim().length > 5 && side
 
   return (
     <div className="anim-enter space-y-6">
       <StepHeader step={2} title="Add evidence" onBack={onCancel}
-        lead="One fact or argument per card. Numbers you can check score higher than opinions." />
-      <Card className="space-y-5">
-        <Field label="Added by">
-          <Select value={c.author} onChange={set('author')} options={members.map((m) => ({ value: m, label: m }))} />
-        </Field>
-        <div>
-          <p className="mb-1.5 text-sm font-medium">This evidence is</p>
-          <Choice label="Side" value={c.side} onChange={(side) => setC({ ...c, side })}
-            options={[{ value: 'for', label: 'For buying' }, { value: 'against', label: 'Against buying' }]} />
-        </div>
-        <Field label="The evidence"
-          hint={detectNumbers(c.text) ? 'Contains numbers you can check.' : 'No checkable numbers yet (revenue, %, €).'}>
-          <TextArea value={c.text} onChange={set('text')} placeholder="Debt rose to €40m, twice last year's revenue" />
-        </Field>
-      </Card>
-      <Card className="space-y-5">
-        <Field label="Source link">
-          <TextInput type="url" value={c.url} onChange={set('url')} placeholder="https://" />
-        </Field>
-        {!c.url && (
-          <Field label="No link? Pick the source type">
-            <Select value={c.sourceType} onChange={set('sourceType')} options={SOURCE_OPTIONS} />
-          </Field>
-        )}
-        <QuickTaps value={c} onChange={setC} />
-      </Card>
-      <Card className="space-y-3">
-        <Label>Score of this card</Label>
-        <Score {...score} size="sm" />
-        <HypeChips flags={score.hypeFlags} />
-      </Card>
+        lead="Paste a fact, a quote or a link. The app checks the source, the date and the figures." />
+      <Choice label="Side" value={side} onChange={setSide}
+        options={[{ value: 'for', label: 'For buying' }, { value: 'against', label: 'Against buying' }]} />
+      <TextArea rows={5} value={text} onChange={(e) => setText(e.target.value)} aria-label="The evidence"
+        placeholder="Paste text or a link, e.g. Annual report 2026: debt rose to €40m" />
+      {text.trim() && (
+        <>
+          <XRay text={text} />
+          <AskOnce detected={detected} value={{ ...card, ...asked }} onChange={(x) => setAsked({ ...asked, ...x })} />
+          <Card className="space-y-3">
+            <Label>Score of this card</Label>
+            <Score {...score} size="sm" />
+          </Card>
+        </>
+      )}
+      <Field label="Added by">
+        <Select value={author} onChange={(e) => setAuthor(e.target.value)} options={members.map((m) => ({ value: m, label: m }))} />
+      </Field>
       <BottomBar>
-        <Button disabled={!ok}
-          onClick={() => onSave({ ...c, id: crypto.randomUUID(), hasNumbers: detectNumbers(c.text), score })}>
-          Add to the file
+        <Button disabled={!ok} onClick={() => onSave({ ...card, id: crypto.randomUUID(), hasNumbers: detectNumbers(text), score })}>
+          {side ? 'Add to the file' : 'Choose For or Against first'}
         </Button>
       </BottomBar>
     </div>
