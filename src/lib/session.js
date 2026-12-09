@@ -12,6 +12,9 @@ export function newSession(groupName = '', members = []) {
       reason: '',
       sourceUrl: '',
       sourceType: 'tiktok',
+      recent: 'unknown',
+      secondSource: 'unknown',
+      authorGains: 'unknown',
     },
     evidence: [],
     scenarios: {

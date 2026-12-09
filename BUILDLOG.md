@@ -11,10 +11,17 @@
 > Commit after each step but do NOT push. I push myself with GitHub Desktop.
 
 ## 2. Three biggest changes
-_(filled in as the build goes)_
+1. **The pitch is evidence too.** The proposal's own source is turned into the first "For" card in the Evidence room,
+   so a TikTok tip is scored with the same CRAAP checklist as everything else and pulls down the "For" average.
+2. **Verdict and bias detection are pure functions** (`src/lib/verdict.js`), separate from the screens, so the rules
+   from the blueprint can be tested without clicking through the app.
 
 ## 3. What the AI got wrong and how we fixed it
-_(entries added whenever something produced was wrong)_
+- **Duplicate scoring logic.** The first version of the "Verify → Reject" flow re-implemented the score/grade
+  thresholds by hand for the proposal card. Fixed by giving every card an optional `wrongIf` field so one function
+  (`scoreCard` → `scoreEvidence`) scores both the pitch and normal evidence.
+- **Import without file extension** in `verdict.js` broke running the logic in plain Node (Vite didn't mind).
+  Fixed by importing `./evidenceScore.js`.
 
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
@@ -31,3 +38,16 @@ _(entries added whenever something produced was wrong)_
 - Start screen (New decision / Try demo / Decision history) and group setup (group name, 2–6 unique member names).
 - `evidenceScore.js` moved from repo root to `src/lib/`.
 - `.env`, `.env.*` and `.vercel` added to `.gitignore`.
+
+### Build step 2 — core loop: steps 1 → 2 → 5 → 6 (done)
+- **Step 1 Proposal:** all fields, 3 quick taps for the source, live score bar + red hype chips (sticky at bottom).
+- **Step 2 Evidence room:** For/Against tabs, "Add evidence" form (author, side, text, link or source type, 3 quick taps;
+  "has numbers" auto-detected), score bar + grade + expandable CRAAP breakdown, "Verify second source" by another member
+  (reject removes the 10 points and shows "Checked by <name>"), For/Against averages, Next blocked until ≥1 Against card.
+- **Step 5 Independent vote:** "Hand the phone to <name>" → secret ballot + confidence slider → "Hide my vote";
+  all votes revealed at once, option to vote again.
+- **Step 6 Verdict:** vote bars, evidence quality, risk, bias chips, verdict with all reasons that apply (rules 1–4,
+  first match wins), groupthink warning, "Save decision" to localStorage with review date +3 months.
+- Steps 3 and 4 are placeholder screens; the verdict uses default scenarios (−30%/25%, +5%/50%, +40%/25%) until the
+  risk simulator exists. Biases are already detected from data (questionnaire answers empty for now).
+- Known limitation: evidence cards have no "I'm wrong if"/"risk" fields, so a normal card maxes out at 80/100.
