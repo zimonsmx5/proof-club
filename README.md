@@ -23,7 +23,12 @@ missing out (FOMO), not a plan or evidence.
 5. **Independent vote** — each member votes in secret; all votes are revealed at once.
 6. **Verdict** — Research more / Don't invest / Invest a smaller amount / Go ahead, with reasons.
 
+**Try the demo case** on the Start screen loads a finished fictional decision (3 members, a TikTok pitch for
+"Voltra Battery", evidence for and against, votes), so the whole flow can be seen in about a minute.
+
 ## The course model inside the app
+The **Why this works** screen (from the verdict or the Start screen) explains each theory, where it acts in the
+app, and shows this decision's own numbers.
 - Hypotheses and evidence → step 1 (hypothesis + "I'm wrong if") and step 2 (evidence scores)
 - CRAAP test (Currency, Relevance, Authority, Accuracy, Purpose) → evidence score breakdown (step 2)
 - Decisions under risk vs uncertainty → risk simulator (step 3)
@@ -35,7 +40,7 @@ missing out (FOMO), not a plan or evidence.
 npm install
 npm run dev
 ```
-Static site (Vite + React + Tailwind + Recharts). No backend, no login, no API keys.
+Static site (Vite + React + Tailwind CSS v4 + Recharts, lucide-react icons, Google Fonts). No backend, no login, no API keys.
 Finished decisions are saved in the browser's localStorage.
 
 _Educational tool, not financial advice._
