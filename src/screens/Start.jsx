@@ -14,7 +14,7 @@ const STEPS = [
 
 export function Start({ onNew, onDemo, onHistory, onWhy }) {
   return (
-    <div>
+    <div className="anim-enter">
       <h1 className="text-[2.5rem] font-semibold">One investment, decided on evidence.</h1>
       <p className="mt-3 text-muted">
         For a group that heard a tip online or in a group chat. Pass one phone around and work through six steps
@@ -54,7 +54,7 @@ export function GroupSetup({ onDone, onBack }) {
   const ok = name.trim() && clean.length >= 2 && clean.length <= 6 && unique
 
   return (
-    <div>
+    <div className="anim-enter">
       <StepHeader title="Who is deciding?" lead="Name the group and everyone who will vote. Two to six people."
         onBack={onBack} />
       <Card className="space-y-5">

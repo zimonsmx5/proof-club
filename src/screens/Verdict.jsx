@@ -5,8 +5,11 @@ import { loadHistory, saveHistory } from '../lib/session'
 
 // Before → after bar pair; values are shown in words and mono numbers, not by color alone.
 function BeforeAfter({ label, before, after, max, format }) {
-  const bar = (v, cls) => (
-    <div className="h-2 flex-1 bg-line"><div className={`h-full ${cls}`} style={{ width: `${max ? (v / max) * 100 : 0}%` }} /></div>
+  // Bars grow from left to right; the final bar starts 100ms after the gut bar.
+  const bar = (v, cls, delay) => (
+    <div className="h-2 flex-1 bg-line">
+      <div className={`anim-grow h-full ${cls}`} style={{ width: `${max ? (v / max) * 100 : 0}%`, animationDelay: `${delay}ms` }} />
+    </div>
   )
   return (
     <div className="space-y-1.5">
@@ -14,8 +17,8 @@ function BeforeAfter({ label, before, after, max, format }) {
         <span className="font-medium">{label}</span>
         <span className="font-mono">{format(before)} → {format(after)}</span>
       </p>
-      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Gut</span>{bar(before, 'bg-muted')}</div>
-      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Final</span>{bar(after, 'bg-accent')}</div>
+      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Gut</span>{bar(before, 'bg-muted', 200)}</div>
+      <div className="flex items-center gap-3 text-sm"><span className="w-12 shrink-0 text-muted">Final</span>{bar(after, 'bg-accent', 300)}</div>
     </div>
   )
 }
@@ -73,7 +76,7 @@ export function Verdict({ session, update, onWhy, onNew, onBack, onHistory }) {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={6} title={`Verdict: ${session.proposal.asset}`} onBack={onBack}
         lead={`${session.group.name}, €${risk.amount} proposed by ${session.proposal.proposer}.`} />
 

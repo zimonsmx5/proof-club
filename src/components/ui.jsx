@@ -1,4 +1,29 @@
 // Shared UI pieces — "evidence file" design (see CLAUDE.md → Design rules).
+import { useEffect, useRef, useState } from 'react'
+
+const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// Counts from the previous value (0 on first show) to the target in `ms`, ease-out. Instant with reduced motion.
+function useCountUp(target, ms = 400) {
+  const [value, setValue] = useState(reduceMotion ? target : 0)
+  const shown = useRef(reduceMotion ? target : 0)
+  useEffect(() => {
+    if (reduceMotion) { shown.current = target; setValue(target); return }
+    const from = shown.current
+    const start = performance.now()
+    let raf
+    const tick = (now) => {
+      const k = Math.min(1, (now - start) / ms)
+      const v = Math.round(from + (target - from) * (1 - (1 - k) ** 3))
+      shown.current = v
+      setValue(v)
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, ms])
+  return value
+}
 
 export function Button({ children, variant = 'primary', className = '', ...props }) {
   const styles = {
@@ -9,7 +34,7 @@ export function Button({ children, variant = 'primary', className = '', ...props
   }
   return (
     <button
-      className={`min-h-12 w-full rounded-md px-4 py-3 text-base font-medium transition-opacity active:opacity-80 ${styles[variant]} ${className}`}
+      className={`min-h-12 w-full rounded-md px-4 py-3 text-base font-medium active:opacity-90 ${styles[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -86,11 +111,12 @@ const NUM = { good: 'text-good', caution: 'text-caution', hype: 'text-hype' }
 // Large mono number, thin bar underneath, grade in words (never color alone).
 export function Score({ score, grade, color, size = 'lg' }) {
   const c = GRADE_COLOR[color]
+  const shown = useCountUp(score)
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <span className={`font-mono font-semibold leading-none ${NUM[c]} ${size === 'lg' ? 'text-5xl' : 'text-3xl'}`}>
-          {score}
+          {shown}
         </span>
         <span className="text-right text-sm">
           <span className="font-medium">{grade}</span>
@@ -98,7 +124,7 @@ export function Score({ score, grade, color, size = 'lg' }) {
         </span>
       </div>
       <div className="mt-2 h-1 w-full bg-line">
-        <div className={`h-full ${BAR[c]}`} style={{ width: `${score}%` }} />
+        <div className={`h-full ${BAR[c]}`} style={{ width: `${shown}%` }} />
       </div>
     </div>
   )
@@ -108,8 +134,9 @@ export function HypeChips({ flags }) {
   if (!flags?.length) return null
   return (
     <div className="flex flex-wrap gap-1.5">
-      {flags.map((f) => (
-        <span key={f} className="rounded-sm border border-hype px-2 py-0.5 text-xs font-medium text-hype">
+      {flags.map((f, i) => (
+        <span key={f} style={{ animationDelay: `${i * 50}ms` }}
+          className="anim-fade rounded-sm border border-hype px-2 py-0.5 text-xs font-medium text-hype">
           Hype: {f}
         </span>
       ))}
@@ -151,9 +178,18 @@ export const STAMP = {
 // Rubber stamp for a verdict result. size "lg" on the verdict, "sm" in lists.
 export function Stamp({ result, size = 'lg' }) {
   const st = STAMP[result]
+  const ref = useRef(null)
+  // The big stamp is the key moment, and it is usually below the fold on a phone: it lands when scrolled into view.
+  const [landed, setLanded] = useState(size !== 'lg' || reduceMotion || typeof IntersectionObserver === 'undefined')
+  useEffect(() => {
+    if (landed || !ref.current) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setLanded(true); io.disconnect() } }, { threshold: 0.6 })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [landed])
   // Small stamps keep ink text (amber is too light for small text) and show the result color in the border.
   const cls = size === 'lg'
-    ? `mx-auto my-6 border-4 px-5 py-3 text-3xl tracking-wider ${st.color}`
+    ? `${landed ? 'anim-stamp' : 'opacity-0'} mx-auto my-6 border-4 px-5 py-3 text-3xl tracking-wider ${st.color}`
     : `shrink-0 whitespace-nowrap border-2 px-2 py-0.5 text-xs tracking-wide text-ink ${st.border}`
-  return <div className={`w-fit -rotate-2 border-double text-center font-mono font-semibold ${cls}`}>{st.word}</div>
+  return <div ref={ref} className={`w-fit -rotate-2 border-double text-center font-mono font-semibold ${cls}`}>{st.word}</div>
 }

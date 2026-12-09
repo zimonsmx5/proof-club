@@ -80,6 +80,13 @@
 - **Small verdict stamp broke the rules.** In the history list the stamp wrapped onto two lines and its 12px amber
   text failed contrast. Fixed: no wrapping, and small stamps use ink text with the result color only in the border.
 
+- **The first animation commit attempt silently did nothing.** A shell quoting error in a check command made the
+  whole command fail before it ran, so the keyframes and the score/stamp changes were never written, while the screen
+  classes that use them were. The browser test caught it (no `anim-stamp` class on the verdict); re-applied.
+- **The verdict stamp animated where nobody could see it.** It played when the verdict screen opened, but on a
+  390px phone the stamp is below the fold, so the animation was over before anyone scrolled to it. Fixed: the big
+  stamp stays hidden until it scrolls into view (IntersectionObserver, 60% visible), then lands.
+
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
 - **Good process vs good outcome (judging decisions, not results)** → "Decision history" screen: 5 process checks + 2×2 after marking "hypothesis held / failed"
@@ -213,3 +220,22 @@
   detail view shows the gut → final line.
 - Logic in `gutStats()` / `gutSentence()` in `src/lib/verdict.js`. Checked at 390px in headless Chrome (manual flow
   through the gut check, demo verdict, Why, history); no console errors. `npm test` still 16/16.
+
+### Motion (done)
+- CSS keyframes and Tailwind only (`src/index.css`, "Motion" section) plus one small `useCountUp` hook for the score
+  number; no animation library. All animations 150–400ms, ease-out, no bounce or spin.
+- Screen change: fade + 8px slide up, 200ms (`anim-enter` on every screen root and on sub-views such as Add evidence,
+  each ballot and the vote reveal). It animates `top`, not `transform`, so the fixed full-screen hand-off overlay is
+  never displaced mid-animation.
+- Evidence score: the number counts up from 0 and the bar fills to it in 400ms when a card appears; while typing it
+  moves from the previous value to the new one.
+- Hype chips: fade in 200ms, staggered 50ms apart, as they are detected while typing.
+- Vote reveal: votes appear one by one, 100ms apart. Hand-off screens fade in.
+- Gut vs evidence: Gut and Final bars grow left to right (400ms, the final bar 100ms after the gut bar).
+- Verdict stamp: scale 1.15 → 1 while rotating to −2deg, 250ms, triggered when it scrolls into view.
+- Buttons: scale 0.98 on press (150ms).
+- `prefers-reduced-motion: reduce` turns every animation and transition off; the count-up shows the final number at
+  once and the stamp is shown without waiting for scroll.
+- Feels fast: the longest thing between a tap and a usable screen is the 200ms screen fade; buttons react at once.
+  Checked in headless Chrome at 390px: all 4 earlier flows still pass with no console errors; stamp frames captured
+  mid-animation (120ms) and settled (500ms); with reduced motion the stamp has opacity 1 and screens have no animation.

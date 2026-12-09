@@ -33,7 +33,7 @@ function Questions({ member, onDone }) {
   const [a, setA] = useState({})
   const complete = QUESTIONS.every((q) => typeof a[q.key] === 'boolean')
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={4} title={`${member}, five quick questions`}
         lead="Answer for yourself, honestly. About 30 seconds. Nobody is graded." />
       {QUESTIONS.map((q, i) => (
@@ -77,7 +77,7 @@ export function Biases({ session, update, onNext, onBack }) {
 
   const allAnswered = answered.length === members.length
   return (
-    <div className="space-y-6">
+    <div key="overview" className="anim-enter space-y-6">
       <StepHeader step={4} title="Bias analysis" onBack={onBack}
         lead="Your own data says more about your thinking than a quiz does. Both are below." />
 

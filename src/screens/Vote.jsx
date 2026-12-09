@@ -21,11 +21,12 @@ export function Vote({ session, update, onNext, onBack }) {
 
   if (phase === 'reveal' && done) {
     return (
-      <div className="space-y-6">
+      <div key="reveal" className="anim-enter space-y-6">
         <StepHeader step={5} title="The votes" onBack={onBack} lead="All votes, shown at the same time." />
         <Card className="divide-y divide-line p-0">
-          {session.votes.map((v) => (
-            <div key={v.member} className="flex items-baseline justify-between px-4 py-3">
+          {session.votes.map((v, i) => (
+            <div key={v.member} style={{ animationDelay: `${150 + i * 100}ms` }}
+              className="anim-fade flex items-baseline justify-between px-4 py-3">
               <span className="font-medium">{v.member}</span>
               <span className="text-right">
                 {CHOICE_LABEL[v.choice]}
@@ -44,7 +45,7 @@ export function Vote({ session, update, onNext, onBack }) {
 
   if (phase === 'intro') {
     return (
-      <div className="space-y-6">
+      <div key="intro" className="anim-enter space-y-6">
         <StepHeader step={5} title="Independent vote" onBack={onBack}
           lead="Each member votes alone. Nobody sees a vote until all votes are in." />
         <Card>
@@ -71,7 +72,7 @@ export function Vote({ session, update, onNext, onBack }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div key={`vote-${member}`} className="anim-enter space-y-6">
       <StepHeader step={5} title={`${member}, your vote`} lead="Only you can see this screen." />
       <div role="radiogroup" aria-label="Your vote" className="space-y-2">
         {CHOICES.map((c) => (

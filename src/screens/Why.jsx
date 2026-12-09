@@ -84,7 +84,7 @@ const THEORIES = [
 export function Why({ session, onBack }) {
   const numbers = session?.proposal?.asset ? sessionNumbers(session) : null
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader title="Why this works" onBack={onBack}
         lead="Five ideas from behavioural finance and research methods, where each one acts in the app, and what it showed in this file." />
       {THEORIES.map((t, i) => (

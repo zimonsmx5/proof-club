@@ -92,7 +92,7 @@ function AddEvidence({ members, onSave, onCancel }) {
   const ok = c.text.trim().length > 5
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={2} title="Add evidence" onBack={onCancel}
         lead="One fact or argument per card. Numbers you can check score higher than opinions." />
       <Card className="space-y-5">
@@ -171,7 +171,7 @@ export function Evidence({ session, update, onNext, onBack }) {
   const shown = evidence.filter((c) => c.side === tab)
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={2} title="Evidence room" onBack={onBack}
         lead="Pass the phone. Each person adds evidence, including reasons this could fail." />
 

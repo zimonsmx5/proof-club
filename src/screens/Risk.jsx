@@ -40,7 +40,7 @@ export function Risk({ session, update, onNext, onBack }) {
   }))
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={3} title="Risk simulator" onBack={onBack}
         lead={`Agree on three outcomes for €${risk.amount} in ${session.proposal.asset || 'this asset'}: how much each returns and how likely it is.`} />
 

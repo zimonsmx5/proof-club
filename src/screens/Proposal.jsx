@@ -13,7 +13,7 @@ export function Proposal({ session, update, onNext, onBack }) {
   const noSource = !p.sourceUrl.trim() && ['tiktok', 'groupchat'].includes(p.sourceType)
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader step={1} title="The proposal" onBack={onBack}
         lead="Write down what you want to buy and why, in a way the group can check later." />
 

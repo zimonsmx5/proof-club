@@ -28,7 +28,7 @@ export function GutCheck({ session, update, onDone, onBack }) {
 
   if (phase === 'vote') {
     return (
-      <div className="space-y-6">
+      <div key={`gut-${member}`} className="anim-enter space-y-6">
         <StepHeader label="GUT CHECK" title={`${member}, your gut`} lead="No research, no discussion. What does your gut say?" />
         <div role="radiogroup" aria-label="Your gut" className="space-y-2">
           {CHOICES.map((c) => (
@@ -67,7 +67,7 @@ export function GutCheck({ session, update, onDone, onBack }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div key="intro" className="anim-enter space-y-6">
       <StepHeader label="GUT CHECK" title="Gut check" onBack={onBack}
         lead="Before looking at any evidence, each member secretly records a first instinct. The verdict shows whether the evidence changed it." />
       <Card>

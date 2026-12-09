@@ -48,7 +48,7 @@ function Detail({ entry, onChange, onDelete, onBack }) {
   const mark = (outcome) => onChange({ ...entry, outcome, outcomeAt: new Date().toISOString() })
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader title={p.asset} onBack={onBack}
         lead={`${entry.group.name}, €${p.amount} proposed by ${p.proposer}. Saved ${day(entry.savedAt || entry.createdAt)}.`} />
 
@@ -146,7 +146,7 @@ export function History({ onBack, onNew }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="anim-enter space-y-6">
       <StepHeader title="Decision history" onBack={onBack}
         lead="Saved decisions, stored on this phone only. Come back on the review date and mark what happened." />
       {list.length === 0 ? (

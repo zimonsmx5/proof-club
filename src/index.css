@@ -30,3 +30,31 @@
 }
 
 .font-mono { font-variant-numeric: tabular-nums; }
+
+/* ---- Motion: subtle, 150–400ms, ease-out, no bounce or spin ------------------------------------- */
+/* Screen change: fade + 8px slide up. Uses `top` (not transform) so fixed overlays inside keep working. */
+@keyframes enter { from { opacity: 0; top: 8px; } to { opacity: 1; top: 0; } }
+.anim-enter { position: relative; animation: enter 200ms ease-out both; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.anim-fade { animation: fade 200ms ease-out both; }
+
+/* Bars that grow from left to right. */
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.anim-grow { transform-origin: left; animation: grow 400ms ease-out both; }
+
+/* Verdict stamp lands: scale 1.15 → 1 while rotating to −2deg (individual properties match Tailwind's rotate). */
+@keyframes stamp {
+  from { opacity: 0; scale: 1.15; rotate: 0deg; }
+  to { opacity: 1; scale: 1; rotate: -2deg; }
+}
+.anim-stamp { animation: stamp 250ms ease-out 50ms both; }
+
+/* Press effect on every button. */
+button { transition: scale 150ms ease-out, opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out; }
+button:active:not(:disabled) { scale: 0.98; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button:active:not(:disabled) { scale: none; }
+}
