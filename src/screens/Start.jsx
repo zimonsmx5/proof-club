@@ -34,13 +34,13 @@ export function Start({ onNew, onDemo, onHistory, onWhy }) {
       </ol>
 
       <div className="mt-8 space-y-3">
-        <Button variant="secondary" onClick={onDemo}>Try the demo case</Button>
         <Button variant="secondary" onClick={onHistory}>Decision history</Button>
         <Button variant="ghost" onClick={onWhy}>Why this works</Button>
       </div>
 
       <BottomBar>
         <Button onClick={onNew}>New decision</Button>
+        <Button variant="secondary" onClick={onDemo}>Try the demo case</Button>
       </BottomBar>
     </div>
   )

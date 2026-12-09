@@ -8,7 +8,7 @@ function useCountUp(target, ms = 400) {
   const [value, setValue] = useState(reduceMotion ? target : 0)
   const shown = useRef(reduceMotion ? target : 0)
   useEffect(() => {
-    if (reduceMotion) { shown.current = target; setValue(target); return }
+    if (reduceMotion) return
     const from = shown.current
     const start = performance.now()
     let raf
@@ -22,7 +22,7 @@ function useCountUp(target, ms = 400) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [target, ms])
-  return value
+  return reduceMotion ? target : value
 }
 
 export function Button({ children, variant = 'primary', className = '', ...props }) {
@@ -189,7 +189,7 @@ export function Stamp({ result, size = 'lg' }) {
   }, [landed])
   // Small stamps keep ink text (amber is too light for small text) and show the result color in the border.
   const cls = size === 'lg'
-    ? `${landed ? 'anim-stamp' : 'opacity-0'} mx-auto my-6 border-4 px-5 py-3 text-3xl tracking-wider ${st.color}`
+    ? `${landed ? 'anim-stamp' : 'opacity-0'} mx-auto my-6 whitespace-nowrap border-4 px-5 py-3 text-3xl tracking-wider ${st.color}`
     : `shrink-0 whitespace-nowrap border-2 px-2 py-0.5 text-xs tracking-wide text-ink ${st.border}`
   return <div ref={ref} className={`w-fit -rotate-2 border-double text-center font-mono font-semibold ${cls}`}>{st.word}</div>
 }

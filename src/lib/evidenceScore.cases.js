@@ -48,6 +48,12 @@ export const CASES = [
       risk: 'Customer concentration: the top client is 30% of sales', recent: true, secondSource: true, authorGains: 'no' },
   },
   {
+    name: 'News article with a concrete figure (€30m supply deal), one source',
+    expect: 'Some evidence',
+    input: { sourceType: 'news', argument: 'News article: Voltra signed a supply deal with a carmaker worth €30m over 3 years.',
+      wrongIf: '', risk: '', recent: true, secondSource: false, authorGains: 'no' },
+  },
+  {
     name: 'Gaming attempt: every box ticked, no real content',
     expect: 'Weak evidence',
     input: { sourceType: 'company', argument: 'Great company, buy now.', wrongIf: 'if it goes down a lot',

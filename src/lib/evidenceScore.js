@@ -67,7 +67,15 @@ export function detectVague(text = "") {
 const FIN_WORDS = /\b(revenue|revenues|sales|turnover|profit|profits|net income|loss|losses|margin|margins|debt|earnings|eps|p\/e|pe ratio|dividend|dividends|fees?|expense ratio|ter|cash ?flow|free cash flow|ebitda|pajamos|pajam[uų]|pelnas|peln[oą]|skola|dividendai)\b/gi;
 const NUMBER = /[€$]?\s?\d[\d.,]*\s?(%|€|\$|eur|usd|m\b|bn\b|million|billion|mln|mlrd)?(x\b)?/gi;
 
+// Business figures (deal, contract, order values) count too, but only with a currency amount ("€30m supply deal").
+const DEAL_WORDS = /\b(deal|deals|contract|contracts|order|orders|backlog|agreement)\b/gi;
+const MONEY = /([€$]\s?\d[\d.,]*\s?(m|bn|k|million|billion|mln|mlrd)?\b|\d[\d.,]*\s?(m|bn|million|billion|mln|mlrd)?\s?(€|\$|eur|usd)\b)/i;
+
 export function detectNumbers(text = "") {
+  for (const m of text.matchAll(DEAL_WORDS)) {
+    const window = text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 40);
+    if (MONEY.test(window)) return true;
+  }
   for (const m of text.matchAll(FIN_WORDS)) {
     const window = text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 40);
     for (const n of window.matchAll(NUMBER)) {

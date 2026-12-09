@@ -28,8 +28,9 @@ missing out (FOMO), not a plan or evidence.
 Afterwards, **Decision history** keeps saved decisions on the phone with a review date 3 months ahead. Mark whether
 the hypothesis held or failed and the app places the decision in a "good process vs good outcome" 2×2.
 
-**Try the demo case** on the Start screen loads a finished fictional decision (3 members, a TikTok pitch for
-"Voltra Battery", evidence for and against, votes), so the whole flow can be seen in about a minute.
+**Try the demo case** on the Start screen loads a fictional decision (a TikTok pitch for "Voltra Battery", evidence
+for and against, three pre-filled members). You join as a 4th member: you do the gut check and cast the final secret
+vote yourself, so the whole flow can be seen in about a minute.
 
 ## The course model inside the app
 The **Why this works** screen (from the verdict or the Start screen) explains each theory, where it acts in the

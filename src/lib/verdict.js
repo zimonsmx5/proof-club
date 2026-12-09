@@ -44,27 +44,36 @@ export function voteStats(session) {
   const avgConfidence = avg(votes.map((v) => Number(v.confidence)))
   const unanimous = n > 1 && Object.values(counts).some((c) => c === n)
   const maxCount = Math.max(counts.invest, counts.dont, counts.research)
+  const atTop = Object.keys(counts).filter((k) => counts[k] === maxCount)
   return {
     n,
     counts,
     avgConfidence,
     unanimous,
-    researchMost: counts.research > 0 && counts.research === maxCount,
+    // "Most votes" only when one option is strictly ahead; a tie at the top is a split vote.
+    researchMost: counts.research > 0 && atTop.length === 1 && atTop[0] === 'research',
+    split: n > 0 && maxCount <= n / 2, // no option has a majority
+    researchTiedTop: counts.research > 0 && atTop.length > 1 && atTop.includes('research'),
+    summary: `${counts.invest} invest, ${counts.dont} don't, ${counts.research} research more`,
     groupthink: unanimous && avgConfidence >= 80,
   }
 }
 
+// Questionnaire counts use only the members who answered, so "X of Y" and "majority" mean the same thing.
+const answeredMembers = (session, q) =>
+  session.group.members.filter((m) => typeof session.biasAnswers[m]?.[q] === 'boolean')
+
 // Members who answered "no" to a question (used for the reversed questions 3 and 5).
 function answeredNo(session, q) {
-  const answered = session.group.members.filter((m) => typeof session.biasAnswers[m]?.[q] === 'boolean')
+  const answered = answeredMembers(session, q)
   const no = answered.filter((m) => session.biasAnswers[m][q] === false).length
-  return { no, answered: answered.length, majority: no > session.group.members.length / 2 }
+  return { no, answered: answered.length, majority: answered.length > 0 && no > answered.length / 2 }
 }
 
 function majorityYes(session, q) {
-  const members = session.group.members
-  const yes = members.filter((m) => session.biasAnswers[m]?.[q] === true).length
-  return { yes, total: members.length, majority: yes > members.length / 2 }
+  const answered = answeredMembers(session, q)
+  const yes = answered.filter((m) => session.biasAnswers[m][q] === true).length
+  return { yes, total: answered.length, majority: answered.length > 0 && yes > answered.length / 2 }
 }
 
 export function proposalHype(proposal) {
@@ -79,7 +88,6 @@ function isSocialSource(proposal) {
 // Returns [{ key, name, explanation, detected, reason }]
 export function detectBiases(session) {
   const ev = evidenceStats(session.evidence)
-  const vs = voteStats(session)
   const q1 = majorityYes(session, 'q1')
   const q2 = majorityYes(session, 'q2')
   const q4 = majorityYes(session, 'q4')
@@ -90,10 +98,17 @@ export function detectBiases(session) {
     ...session.evidence.filter((e) => e.side === 'for').flatMap((e) => e.score.hypeFlags),
   ]
 
-  const sureHigh = q4.majority || (vs.n > 0 && vs.avgConfidence >= 80)
-  const overconfidence = sureHigh && ev.avgFor < 50
-  // Questions 3 and 5 are reversed: a majority "no" points to the bias.
-  const confirmation = (ev.nFor > 0 && ev.nFor >= 2 * ev.nAgainst) || (ev.nAgainst > 0 && ev.avgAgainst < 25) || q3.majority
+  // Overconfidence uses confidence from BEFORE the evidence (gut check), not the step 5 vote, which comes later.
+  const gut = session.gutVotes || []
+  const gutConf = gut.length ? avg(gut.map((g) => Number(g.confidence))) : null
+  const proposerGut = gut.find((g) => g.member === session.proposal.proposer)
+  const confident = (gutConf !== null && gutConf >= 70) || q4.majority
+  const overconfidence = confident && ev.avgFor < 50
+
+  // Confirmation bias: mainly "had not looked for reasons it could fail" (Q3, reversed) and the For/Against balance.
+  const lopsided = ev.nFor > 0 && ev.nFor >= 2 * ev.nAgainst
+  const tokenAgainst = ev.nAgainst > 0 && ev.avgAgainst < 25
+  const confirmation = q3.majority || lopsided || tokenAgainst
   const social = isSocialSource(session.proposal)
   const herding = social || q1.majority || q5.majority
   const fomoHype = hype.some((h) => /Time pressure|huge returns/.test(h))
@@ -107,20 +122,39 @@ export function detectBiases(session) {
     {
       key: 'overconfidence',
       name: 'Overconfidence',
-      explanation: 'Feeling more certain than the evidence allows.',
+      explanation: 'Being more sure than your evidence allows: high confidence before checking, weak evidence after.',
       detected: overconfidence,
-      reason: `Average "For" evidence score is ${ev.avgFor}` +
-        (q4.yes ? `, while ${q4.yes} of ${q4.total} members are over 80% sure` : '') +
-        (vs.n ? `; average vote confidence ${vs.avgConfidence}%` : '') + '.',
+      reason: (() => {
+        const conf = gutConf !== null
+          ? `Before any evidence the group was on average ${gutConf}% sure` +
+            (proposerGut ? ` (${session.proposal.proposer}, who proposed it: ${proposerGut.confidence}%)` : '')
+          : 'No gut check was recorded'
+        const q4txt = q4.yes ? `; ${q4.yes} of ${q4.total} said they are over 80% sure` : ''
+        if (overconfidence) return `${conf}${q4txt}, but the average "For" evidence score is only ${ev.avgFor}/100.`
+        if (!confident) return `${conf}${q4txt}: below the 70% line, so confidence matched the evidence.`
+        return `${conf}${q4txt}, and the average "For" evidence score is ${ev.avgFor}/100, so the confidence was backed by evidence.`
+      })(),
     },
     {
       key: 'confirmation',
       name: 'Confirmation bias',
       explanation: 'Looking for reasons you are right and ignoring reasons you could be wrong.',
       detected: confirmation,
-      reason: `${plural(ev.nFor, '"For" card')} vs ${plural(ev.nAgainst, '"Against" card')}` +
-        (ev.nAgainst ? `; Against cards average ${ev.avgAgainst}/100` : '') +
-        (q3.no ? `; ${q3.no} of ${q3.answered} had not looked for reasons it could fail` : '') + '.',
+      reason: (() => {
+        const looked = q3.answered ? `${q3.no} of ${q3.answered} had not looked for reasons it could fail before today` : null
+        const balance = `${plural(ev.nFor, '"For" card')} vs ${plural(ev.nAgainst, '"Against" card')}`
+        if (confirmation) {
+          const why = []
+          if (q3.majority) why.push(looked)
+          if (lopsided) why.push(`${balance}: at least twice as many reasons for as against`)
+          if (tokenAgainst) why.push(`the Against cards average only ${ev.avgAgainst}/100, so the counter-arguments were weak`)
+          return `${why.join('; ')}.`.replace(/^./, (c) => c.toUpperCase())
+        }
+        const lookedOk = !q3.answered ? null
+          : q3.no === 0 ? 'Everyone who answered had looked for reasons it could fail' : `Only ${looked}`
+        return [lookedOk, `${balance}: the other side was looked at`]
+          .filter(Boolean).join('; ') + '.'
+      })(),
     },
     {
       key: 'herding',
@@ -154,6 +188,7 @@ export function computeVerdict(session) {
   if (ev.avgFor < 50) research.push(`Average "For" evidence score is ${ev.avgFor}/100 (below 50).`)
   if (risk.cantEstimate) research.push(`The group couldn't estimate the probabilities: this is uncertainty, not risk.`)
   if (votes.researchMost) research.push(`"Research more" got the most votes (${votes.counts.research} of ${votes.n}).`)
+  else if (votes.split && votes.researchTiedTop) research.push(`Votes were split (${votes.summary}): no majority.`)
 
   const dont = []
   if (risk.confirmed && !risk.cantEstimate && risk.expectedPct <= 0) dont.push(`Expected return is ${signed(risk.expectedPct)}% (zero or negative).`)

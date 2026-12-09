@@ -74,13 +74,16 @@ export function GutCheck({ session, update, onDone, onBack }) {
         <p className="text-sm text-muted">Order</p>
         <ol className="mt-2 space-y-1">
           {members.map((m, i) => (
-            <li key={m}><span className="mr-3 font-mono text-sm text-muted">{i + 1}</span>{m}</li>
+            <li key={m} className="flex justify-between">
+              <span><span className="mr-3 font-mono text-sm text-muted">{i + 1}</span>{m}</span>
+              {i < idx && <span className="text-sm text-good">Answered</span>}
+            </li>
           ))}
         </ol>
       </Card>
       <p className="text-sm text-muted">No discussion until everyone is done. The answers stay hidden until the verdict.</p>
       <BottomBar>
-        <Button onClick={() => setPhase('handoff')}>Start the gut check</Button>
+        <Button onClick={() => setPhase('handoff')}>{idx ? `Continue with ${member}` : 'Start the gut check'}</Button>
       </BottomBar>
     </div>
   )

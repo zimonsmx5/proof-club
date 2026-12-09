@@ -87,6 +87,23 @@
   390px phone the stamp is below the fold, so the animation was over before anyone scrolled to it. Fixed: the big
   stamp stays hidden until it scrolls into view (IntersectionObserver, 60% visible), then lands.
 
+- **Overconfidence used the wrong confidence.** It was detected from the step 5 vote confidence, but the bias
+  analysis is step 4, before anyone has voted, so the bias screen could never show it and the verdict judged it
+  from the wrong moment. Fixed: it now uses the gut-check confidence from before step 1, names the proposer's own
+  gut confidence, and is detected when the average is at least 70% (or most members said they are over 80% sure)
+  while the average "For" score is below 50. The explanation now reads "Being more sure than your evidence allows:
+  high confidence before checking, weak evidence after", and each outcome has its own sentence.
+- **Confirmation bias reasons contradicted the label.** The reason always listed the card counts and the Against
+  average, so a card could say DETECTED while citing a strong Against score (100/100). Fixed: detection rests on
+  "X of Y had not looked for reasons it could fail" (questionnaire Q3) and the For/Against balance (a weak Against
+  side, below 25, still counts). The sentence now lists only the triggers when DETECTED, and explains why it is fine
+  when NOT DETECTED ("Everyone who answered had looked…; the other side was looked at").
+  Related fix: questionnaire counts and majorities now use the members who answered, not the whole group, so
+  "2 of 3" and the majority rule agree when someone skips the questionnaire.
+- **Split votes were reported as a win.** A 1–1–1 vote produced '"Research more" got the most votes (1 of 3)'.
+  Fixed: "most votes" now needs a strict lead; a tie at the top with no majority reads "Votes were split
+  (1 invest, 1 don't, 1 research more): no majority."
+
 ## 4. The course model inside the app and where the user sees it
 - **Hypotheses and evidence** → Step 1 "Investment proposal" (hypothesis + "I'm wrong if"), Step 2 "Evidence room" (scores)
 - **Good process vs good outcome (judging decisions, not results)** → "Decision history" screen: 5 process checks + 2×2 after marking "hypothesis held / failed"
@@ -239,3 +256,22 @@
 - Feels fast: the longest thing between a tap and a usable screen is the 200ms screen fade; buttons react at once.
   Checked in headless Chrome at 390px: all 4 earlier flows still pass with no console errors; stamp frames captured
   mid-animation (120ms) and settled (500ms); with reduced motion the stamp has opacity 1 and screens have no animation.
+
+### Fixes from testing (done)
+- **Verdict order:** stamp + reasons (and the groupthink warning) right under the title, then Gut vs evidence, then
+  vote, evidence quality, risk, biases. The big stamp no longer wraps onto two lines at 375px.
+- **Start screen:** "Try the demo case" is the second full-width button in the fixed bottom bar, under
+  "New decision"; both are visible without scrolling at 375×812.
+- **Demo with "You":** the demo now has a 4th member, "You". It opens on the gut check (Ana, Ben, Cia already
+  answered) so You go through the real "Hand the phone to You" screen, then step 1. At step 5 the three other votes
+  are pre-filled; You cast the last secret vote and all 4 are revealed together. You's questionnaire is optional
+  (answer it or tap "Skip the questionnaire"). The gut check and vote intros mark who has already answered.
+- **Overconfidence, confirmation bias, split votes:** see section 3.
+- **Evidence scoring:** deal / contract / order values now count as checkable figures when they come with a currency
+  amount ("€30m supply deal"); a deal with no amount, or a price move after a deal, still does not. New calibration
+  case "News article with a concrete figure (€30m supply deal), one source" → 60, Some evidence. Demo cards:
+  pitch 6 Pure hype, Ana's news card 63 Some evidence (taps changed to "recent: don't know, second source: no",
+  since one unconfirmed article should not be Strong), Cia's annual report 100 Strong. `npm test`: 17/17 pass
+  (10 graded pitches + 7 rule tests).
+- Checked in headless Chrome at 375×812: Start buttons in view, full demo as You (gut → 6 steps → vote → reveal of 4 →
+  verdict), manual 3-member flow, gut check flow, history; no console errors.

@@ -80,6 +80,27 @@ export function Verdict({ session, update, onWhy, onNew, onBack, onHistory }) {
       <StepHeader step={6} title={`Verdict: ${session.proposal.asset}`} onBack={onBack}
         lead={`${session.group.name}, €${risk.amount} proposed by ${session.proposal.proposer}.`} />
 
+      <section className="rounded-md border border-line bg-card p-5">
+        <p className="font-mono text-xs text-muted">CASE CLOSED · {today}</p>
+        <Stamp result={verdict.result} />
+        {verdict.result === 'smaller' && (
+          <p className="mb-3 text-center">Suggested amount: <Euro value={Math.round(risk.amount / 2)} /> instead of <Euro value={risk.amount} />.</p>
+        )}
+        <p className="mb-2 font-medium">Reasons</p>
+        {verdict.reasons.length ? (
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {verdict.reasons.map((r) => <li key={r}><MonoNums>{r}</MonoNums></li>)}
+          </ul>
+        ) : <p className="text-sm">Good evidence, positive expected return, a majority for investing and a worst case the group can carry.</p>}
+      </section>
+
+      {verdict.groupthink && (
+        <Notice tone="caution" title="Groupthink warning">
+          Everyone voted the same way with an average confidence of <span className="font-mono">{votes.avgConfidence}%</span>.
+          When a group agrees this easily, ask who argued the other side.
+        </Notice>
+      )}
+
       <GutVsEvidence session={session} />
 
       <Section n="1" title="Vote">
@@ -126,27 +147,6 @@ export function Verdict({ session, update, onWhy, onNew, onBack, onHistory }) {
           </div>
         ) : <p className="text-muted">None detected.</p>}
       </Section>
-
-      <section className="rounded-md border border-line bg-card p-5">
-        <p className="font-mono text-xs text-muted">CASE CLOSED · {today}</p>
-        <Stamp result={verdict.result} />
-        {verdict.result === 'smaller' && (
-          <p className="mb-3 text-center">Suggested amount: <Euro value={Math.round(risk.amount / 2)} /> instead of <Euro value={risk.amount} />.</p>
-        )}
-        <p className="mb-2 font-medium">Reasons</p>
-        {verdict.reasons.length ? (
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {verdict.reasons.map((r) => <li key={r}><MonoNums>{r}</MonoNums></li>)}
-          </ul>
-        ) : <p className="text-sm">Good evidence, positive expected return, a majority for investing and a worst case the group can carry.</p>}
-      </section>
-
-      {verdict.groupthink && (
-        <Notice tone="caution" title="Groupthink warning">
-          Everyone voted the same way with an average confidence of <span className="font-mono">{votes.avgConfidence}%</span>.
-          When a group agrees this easily, ask who argued the other side.
-        </Notice>
-      )}
 
       <div className="space-y-3">
         <Button variant="secondary" onClick={onWhy}>Why this works</Button>

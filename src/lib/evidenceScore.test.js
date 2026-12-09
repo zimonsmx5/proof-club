@@ -19,6 +19,10 @@ test('1. price moves are not checkable numbers, financial figures are', () => {
   assert.equal(detectNumbers('Revenue fell 12% to €18m'), true)
   assert.equal(detectNumbers('P/E ratio of 14 and a dividend of 3%'), true)
   assert.equal(detectNumbers('Revenue will 10x'), false)
+  assert.equal(detectNumbers('Signed a supply deal worth €30m over 3 years'), true)
+  assert.equal(detectNumbers('A €30m contract with a carmaker'), true)
+  assert.equal(detectNumbers('Signed a big deal with a carmaker'), false)
+  assert.equal(detectNumbers('Shares jumped 40% after the deal'), false)
 })
 
 test('2. a date older than 6 months overrides the "recent" tap', () => {

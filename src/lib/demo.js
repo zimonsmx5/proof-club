@@ -1,4 +1,5 @@
-// "Try demo": a complete fictional 3-member session, so the whole flow can be seen in about a minute.
+// "Try demo": a fictional session with 3 pre-filled members (Ana, Ben, Cia) plus "You", who does the gut check
+// and the final secret vote yourself, so the whole flow can be seen in about a minute.
 // Voltra Battery is a made-up company. All numbers are invented for the demo.
 import { newSession } from './session.js'
 import { detectNumbers } from './evidenceScore.js'
@@ -7,7 +8,7 @@ import { proposalCard, scoreCard } from './cards.js'
 const card = (c) => ({ ...c, hasNumbers: detectNumbers(c.text), score: scoreCard(c) })
 
 export function demoSession() {
-  const s = newSession('Demo investment club', ['Ana', 'Ben', 'Cia'])
+  const s = newSession('Demo investment club', ['Ana', 'Ben', 'Cia', 'You'])
   s.demo = true
 
   s.proposal = {
@@ -30,7 +31,7 @@ export function demoSession() {
     card({
       id: 'demo-for-1', author: 'Ana', side: 'for',
       text: 'News article: Voltra signed a supply deal with a carmaker worth €30m over 3 years.',
-      url: '', sourceType: 'news', recent: 'yes', secondSource: 'unknown', authorGains: 'no',
+      url: '', sourceType: 'news', recent: 'unknown', secondSource: 'no', authorGains: 'no',
     }),
     card({
       id: 'demo-against-1', author: 'Cia', side: 'against',
@@ -54,14 +55,14 @@ export function demoSession() {
     Cia: { q1: false, q2: false, q3: true, q4: false, q5: true },
   }
 
-  // Gut check before any evidence: everyone wants in at about 85%.
+  // Gut check before any evidence: everyone wants in at about 85%. "You" is asked on the gut check screen.
   s.gutVotes = [
     { member: 'Ana', choice: 'invest', confidence: 85 },
     { member: 'Ben', choice: 'invest', confidence: 90 },
     { member: 'Cia', choice: 'invest', confidence: 80 },
   ]
 
-  // Final secret vote after the evidence: only Ben still invests.
+  // Final secret vote after the evidence: only Ben still invests. "You" votes on the real secret-vote screen.
   s.votes = [
     { member: 'Ana', choice: 'research', confidence: 65 },
     { member: 'Ben', choice: 'invest', confidence: 75 },

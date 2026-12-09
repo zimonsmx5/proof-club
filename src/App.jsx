@@ -51,8 +51,8 @@ export default function App() {
         onNew={() => setScreen('setup')}
         onDemo={() => {
           setSession(demoSession())
-          go(1)
-          setScreen('step')
+          setStep(1)
+          setScreen('gut') // "You" does the gut check first, then step 1
         }}
         onHistory={() => setScreen('history')}
         onWhy={() => openWhy('start')}

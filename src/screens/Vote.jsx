@@ -52,12 +52,15 @@ export function Vote({ session, update, onNext, onBack }) {
           <p className="text-sm text-muted">Order</p>
           <ol className="mt-2 space-y-1">
             {members.map((m, i) => (
-              <li key={m}><span className="mr-3 font-mono text-sm text-muted">{i + 1}</span>{m}</li>
+              <li key={m} className="flex justify-between">
+                <span><span className="mr-3 font-mono text-sm text-muted">{i + 1}</span>{m}</span>
+                {i < idx && <span className="text-sm text-good">Voted</span>}
+              </li>
             ))}
           </ol>
         </Card>
         <BottomBar>
-          <Button onClick={() => setPhase('handoff')}>Start voting</Button>
+          <Button onClick={() => setPhase('handoff')}>{idx ? `Continue with ${member}` : 'Start voting'}</Button>
         </BottomBar>
       </div>
     )
